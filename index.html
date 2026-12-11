@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaydn Elliott McCarthy — Engineering Portfolio</title>
+  <meta name="description" content="Jaydn Elliott-McCarthy — engineering student in Southampton. Access to HE Diploma in Engineering, aiming at a robotics degree for 2027 entry. Software and hardware projects." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23010b14'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='32' font-weight='bold' fill='%2300aeff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #010b14;
+      --bg2:      #050f1a;
+      --cyan:     #00aeff;
+      --cyan-dim: rgba(0,174,255,0.6);
+      --cyan-glow:#00aeff30;
+      --white:    #e8f4f8;
+      --white-dim:rgba(232,244,248,0.65);
+      --annot:    rgba(0,174,255,0.7);
+      --mono:     'Share Tech Mono', monospace;
+      --head:     'Rajdhani', sans-serif;
+      --body:     'Inter', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--white); font-family: var(--body); overflow-x: hidden; line-height: 1.7; }
+
+    /* ── BLUEPRINT GRID ── */
+    .bp-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(0,174,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,174,255,0.04) 1px, transparent 1px),
+        linear-gradient(rgba(0,174,255,0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,174,255,0.10) 1px, transparent 1px);
+      background-size: 40px 40px, 40px 40px, 200px 200px, 200px 200px;
+      animation: gridPan 40s linear infinite;
+    }
+    @keyframes gridPan {
+      to { background-position: 40px 40px, 40px 40px, 200px 200px, 200px 200px; }
+    }
+
+    /* ── FLOATING SVG BG ── */
+    .floaters {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.055;
+    }
+    .gear { animation: spin 25s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .gear:nth-child(2) { animation-duration: 40s; animation-direction: reverse; }
+    .gear:nth-child(3) { animation-duration: 18s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pdot { animation: pdot 3s ease-in-out infinite; }
+    .pdot:nth-child(2n) { animation-delay: 1.1s; }
+    .pdot:nth-child(3n) { animation-delay: 2.1s; }
+    @keyframes pdot { 0%,100%{opacity:.2;r:3} 50%{opacity:1;r:5} }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 18px 48px; display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      background: rgba(1,11,20,0.65);
+      border-bottom: 1px solid rgba(0,174,255,0.12);
+      transition: padding .3s, background .3s;
+    }
+    nav.scrolled { padding: 12px 48px; background: rgba(1,11,20,0.92); }
+    .nav-logo { font-family: var(--head); font-size: 1.55rem; font-weight: 700; letter-spacing: 4px; color: var(--white); text-decoration: none; }
+    .nav-logo span { color: var(--cyan); }
+    .nav-links { list-style: none; display: flex; gap: 36px; }
+    .nav-links a {
+      font-family: var(--mono); font-size: .72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--white-dim); text-decoration: none; transition: color .25s; position: relative;
+    }
+    .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--cyan); transition:width .25s; }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-toggle { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:4px; }
+    .nav-toggle span { display:block; width:24px; height:1px; background:var(--white); transition:all .3s; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 2; min-height: 100vh;
+      display: flex; align-items: center; padding-top: 80px; overflow: hidden;
+    }
+    .hero-inner {
+      width: 100%; max-width: 1200px; margin: 0 auto; padding: 40px 48px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+    }
+    .hero-inner > * { min-width: 0; }
+    .hero-label {
+      font-family: var(--mono); font-size: .68rem; letter-spacing: 3px; color: var(--cyan);
+      text-transform: uppercase; margin-bottom: 18px;
+      opacity: 0; animation: fadeUp .6s ease .3s forwards;
+    }
+    .hero-name {
+      font-family: var(--head); font-size: clamp(2.4rem, 4.5vw, 4.2rem);
+      font-weight: 700; line-height: 1.05; letter-spacing: 3px; text-transform: uppercase;
+      min-height: 2.3em;
+    }
+    .cursor {
+      display: inline-block; width: 3px; height: .85em; background: var(--cyan);
+      margin-left: 3px; vertical-align: middle; animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .hero-tagline {
+      font-family: var(--mono); font-size: .8rem; letter-spacing: 2px; color: var(--cyan-dim);
+      text-transform: uppercase; margin-top: 14px; margin-bottom: 20px;
+      opacity: 0; animation: fadeUp .6s ease 2.6s forwards;
+    }
+    .hero-bio {
+      font-size: .97rem; color: var(--white-dim); max-width: 480px; line-height: 1.85;
+      opacity: 0; animation: fadeUp .6s ease 2.9s forwards;
+    }
+    .hero-cta {
+      display: flex; gap: 16px; margin-top: 36px; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp .6s ease 3.1s forwards;
+    }
+    .scroll-cue {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
+      opacity: 0; animation: fadeIn .6s ease 3.8s forwards;
+    }
+    .scroll-cue span { font-family: var(--mono); font-size: .58rem; letter-spacing: 3px; color: var(--annot); }
+    .scroll-line { width: 1px; height: 44px; background: linear-gradient(to bottom, var(--cyan), transparent); animation: scrollLine 2s ease-in-out 4s infinite; }
+    @keyframes scrollLine {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      49%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      50%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── SVG ARM WRAP ── */
+    .arm-wrap { position: relative; width: 100%; max-width: 460px; justify-self: center; cursor: pointer; }
+    .arm-wrap svg { width: 100%; height: auto; overflow: visible; }
+    .arm-part { transform-box: fill-box; transform-origin: center; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px;
+      font-family: var(--mono); font-size: .75rem; letter-spacing: 2px; text-transform: uppercase;
+      text-decoration: none; border: 1px solid; cursor: pointer; transition: all .3s;
+    }
+    .btn-primary { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+    .btn-primary:hover { background: transparent; color: var(--cyan); box-shadow: 0 0 28px var(--cyan-glow); }
+    .btn-outline { background: transparent; color: var(--cyan); border-color: var(--cyan); }
+    .btn-outline:hover { background: var(--cyan-glow); box-shadow: 0 0 28px var(--cyan-glow); }
+    .btn-transmit {
+      background: transparent; color: var(--cyan); border: 1px solid var(--cyan);
+      width: 100%; justify-content: center; font-size: .82rem; padding: 18px;
+      animation: tPulse 2.2s ease-in-out infinite;
+    }
+    .btn-transmit:hover { background: var(--cyan); color: var(--bg); animation: none; }
+    @keyframes tPulse { 0%,100%{box-shadow:0 0 8px rgba(0,174,255,.25)} 50%{box-shadow:0 0 28px rgba(0,174,255,.6),0 0 60px rgba(0,174,255,.15)} }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .rd1 { transition-delay: .1s; } .rd2 { transition-delay: .2s; }
+    .rd3 { transition-delay: .3s; } .rd4 { transition-delay: .4s; }
+
+    /* ── SECTIONS ── */
+    section { position: relative; z-index: 2; padding: 110px 0; }
+    .section-dark { background: var(--bg2); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+    .sec-num { font-family: var(--mono); font-size: .65rem; letter-spacing: 4px; color: var(--cyan); text-transform: uppercase; margin-bottom: 6px; }
+    .sec-title {
+      font-family: var(--head); font-size: clamp(1.9rem, 3.5vw, 3.2rem);
+      font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .sec-title .accent { color: var(--cyan); }
+    .sec-sub { font-size: .96rem; color: var(--white-dim); max-width: 580px; margin-bottom: 64px; }
+    .corner-tag {
+      position: absolute; top: 20px; right: 48px;
+      font-family: var(--mono); font-size: .6rem; color: var(--annot); letter-spacing: 2px;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid { display: grid; grid-template-columns: 1fr 1.7fr; gap: 64px; align-items: start; margin-bottom: 64px; }
+    .photo-frame {
+      width: 100%; aspect-ratio: 3/4; border: 1px solid rgba(0,174,255,.25);
+      background: #060f1a; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .photo-frame::before, .photo-frame::after {
+      content:''; position:absolute; width:18px; height:18px; border-color:var(--cyan); border-style:solid;
+    }
+    .photo-frame::before { top:8px; left:8px; border-width:1px 0 0 1px; }
+    .photo-frame::after { bottom:8px; right:8px; border-width:0 1px 1px 0; }
+    .photo-txt { font-family:var(--mono); font-size:.68rem; color:var(--annot); text-align:center; line-height:2.2; letter-spacing:1px; }
+    .photo-id { position:absolute; bottom:14px; left:14px; font-family:var(--mono); font-size:.6rem; color:var(--cyan); letter-spacing:1px; }
+    .about-text p, .about-grid > div > p { font-size:.96rem; color:var(--white-dim); line-height:1.9; margin-bottom:20px; }
+    .about-text strong { color:var(--white); font-weight:600; }
+    .tags { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+    .tag {
+      font-family:var(--mono); font-size:.68rem; letter-spacing:2px; text-transform:uppercase;
+      color:var(--cyan); border:1px solid rgba(0,174,255,.3); padding:6px 14px; background:rgba(0,174,255,.04);
+    }
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .stat-card {
+      border:1px solid rgba(0,174,255,.18); background:rgba(0,174,255,.03);
+      padding:28px 20px; text-align:center; position:relative; transition:border-color .3s, background .3s;
+    }
+    .stat-card:hover { border-color:var(--cyan); background:rgba(0,174,255,.07); }
+    .stat-card::before,.stat-card::after { content:''; position:absolute; width:9px; height:9px; border-color:var(--cyan); border-style:solid; opacity:.5; }
+    .stat-card::before { top:4px; left:4px; border-width:1px 0 0 1px; }
+    .stat-card::after  { bottom:4px; right:4px; border-width:0 1px 1px 0; }
+    .stat-n { display:block; font-family:var(--head); font-size:2.3rem; font-weight:700; color:var(--cyan); letter-spacing:2px; }
+    .stat-l { display:block; font-family:var(--mono); font-size:.62rem; color:var(--white-dim); letter-spacing:2px; text-transform:uppercase; margin-top:5px; }
+
+    /* ── STUDIES TIMELINE ── */
+    .timeline { list-style:none; position:relative; padding-left:30px; max-width:820px; }
+    .timeline::before {
+      content:''; position:absolute; left:4px; top:8px; bottom:8px; width:1px;
+      background:linear-gradient(to bottom, rgba(0,174,255,.45), rgba(0,174,255,.12));
+    }
+    .tl-item { position:relative; padding-bottom:36px; }
+    .tl-item:last-child { padding-bottom:0; }
+    .tl-item::before {
+      content:''; position:absolute; left:-30px; top:9px; width:8px; height:8px;
+      border:1px solid var(--cyan); background:var(--bg); transform:rotate(45deg);
+    }
+    .tl-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+    .tl-year { font-family:var(--mono); font-size:.7rem; letter-spacing:2px; color:var(--cyan); }
+    .tl-title { font-family:var(--head); font-size:1.12rem; font-weight:600; letter-spacing:1px; color:var(--white); margin-bottom:4px; }
+    .tl-where { font-family:var(--mono); font-size:.72rem; letter-spacing:1px; color:var(--white-dim); }
+    .tl-list { list-style:none; margin-top:14px; display:grid; gap:12px; }
+    .tl-list li { font-size:.92rem; color:var(--white-dim); border-left:1px solid rgba(0,174,255,.25); padding-left:14px; line-height:1.7; }
+    .tl-list strong { color:var(--white); font-weight:600; }
+    .tl-list em { font-style:normal; font-family:var(--mono); font-size:.78rem; color:var(--annot); }
+    .tl-note { font-family:var(--mono); font-size:.68rem; letter-spacing:1px; color:var(--annot); margin-top:32px; max-width:640px; line-height:1.9; }
+
+    /* ── PROJECT CARDS (FLIP) ── */
+    .projects-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:24px; }
+    .proj-card { height:320px; perspective:1200px; cursor:pointer; }
+    .proj-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .7s cubic-bezier(.4,0,.2,1); }
+    .proj-card:hover .proj-inner,
+    .proj-card.flipped .proj-inner { transform:rotateY(180deg); }
+    .proj-front, .proj-back {
+      position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+      border:1px dashed rgba(0,174,255,.35); padding:26px; background:rgba(4,12,22,.88);
+      display:flex; flex-direction:column;
+    }
+    .proj-front::before,.proj-back::before { content:''; position:absolute; top:7px; left:7px; width:14px; height:14px; border-top:1px solid var(--cyan); border-left:1px solid var(--cyan); }
+    .proj-front::after,.proj-back::after { content:''; position:absolute; bottom:7px; right:7px; width:14px; height:14px; border-bottom:1px solid var(--cyan); border-right:1px solid var(--cyan); }
+    .proj-back { transform:rotateY(180deg); background:rgba(0,20,38,.95); border:1px solid var(--cyan); }
+    .proj-card:hover .proj-front { box-shadow:0 0 40px rgba(0,174,255,.12); }
+    .pstatus {
+      font-family:var(--mono); font-size:.6rem; letter-spacing:2px; text-transform:uppercase;
+      padding:3px 9px; border:1px solid; display:inline-block; margin-bottom:12px; width:fit-content;
+    }
+    .s-active { color:#00ff88; border-color:rgba(0,255,136,.4); background:rgba(0,255,136,.05); }
+    .s-done   { color:var(--cyan); border-color:rgba(0,174,255,.35); background:rgba(0,174,255,.05); }
+    .s-proto  { color:#ffd166; border-color:rgba(255,209,102,.4); background:rgba(255,209,102,.05); }
+    .s-plan   { color:#9fb4c9; border-color:rgba(159,180,201,.35); background:rgba(159,180,201,.05); }
+    .ptitle { font-family:var(--head); font-size:1.2rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--white); margin-bottom:10px; }
+    .pdesc { font-size:.84rem; color:var(--white-dim); line-height:1.7; flex:1; }
+    .ptags { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .ptag { font-family:var(--mono); font-size:.6rem; letter-spacing:1px; color:var(--annot); background:rgba(0,174,255,.07); border:1px solid rgba(0,174,255,.18); padding:3px 8px; }
+    .back-lbl { font-family:var(--mono); font-size:.62rem; color:var(--cyan); letter-spacing:3px; text-transform:uppercase; margin-bottom:12px; }
+    .back-title { font-family:var(--head); font-size:1.05rem; font-weight:700; letter-spacing:2px; color:var(--white); margin-bottom:12px; text-transform:uppercase; }
+    .schematic { font-family:var(--mono); font-size:.78rem; color:var(--white-dim); flex:1; }
+    .srow { display:flex; gap:8px; margin-bottom:5px; }
+    .slbl { color:var(--cyan); min-width:78px; flex-shrink:0; }
+
+    /* ── SKILLS ── */
+    .skills-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:52px; }
+    .sg-title { font-family:var(--head); font-size:.95rem; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--white); margin-bottom:28px; display:flex; align-items:center; gap:12px; }
+    .sg-title::after { content:''; flex:1; height:1px; background:linear-gradient(to right,rgba(0,174,255,.35),transparent); }
+    .skill-item { margin-bottom:22px; }
+    .skill-meta { display:flex; justify-content:space-between; margin-bottom:8px; }
+    .skill-meta span:first-child { font-family:var(--mono); font-size:.78rem; color:var(--white); letter-spacing:1px; }
+    .skill-lvl { font-family:var(--mono); font-size:.66rem; color:var(--annot); letter-spacing:1px; }
+    .skill-bar { height:2px; background:rgba(0,174,255,.1); position:relative; }
+    .skill-fill { height:100%; width:0; background:linear-gradient(to right,var(--cyan),rgba(0,174,255,.35)); transition:width 1.3s cubic-bezier(.4,0,.2,1); position:relative; }
+    .skill-fill::after { content:''; position:absolute; right:0; top:50%; transform:translateY(-50%); width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); }
+
+    /* ── CONTACT ── */
+    .contact-grid { display:grid; grid-template-columns:1fr 1.6fr; gap:64px; align-items:start; }
+    .citem { display:flex; gap:18px; align-items:flex-start; margin-bottom:28px; padding:18px; border:1px solid rgba(0,174,255,.14); background:rgba(0,174,255,.03); transition:border-color .3s, background .3s; }
+    .citem:hover { border-color:rgba(0,174,255,.4); background:rgba(0,174,255,.07); }
+    .cicon { width:38px; height:38px; border:1px solid rgba(0,174,255,.3); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.95rem; }
+    .clbl { font-family:var(--mono); font-size:.62rem; letter-spacing:2px; color:var(--annot); text-transform:uppercase; margin-bottom:5px; }
+    .cval { font-size:.88rem; color:var(--white); text-decoration:none; transition:color .3s; }
+    .cval:hover { color:var(--cyan); }
+    .cform { display:flex; flex-direction:column; gap:20px; }
+    .fg label { display:block; font-family:var(--mono); font-size:.65rem; letter-spacing:2px; color:var(--annot); text-transform:uppercase; margin-bottom:8px; }
+    .fg input, .fg textarea {
+      width:100%; background:rgba(0,174,255,.04); border:1px solid rgba(0,174,255,.22);
+      color:var(--white); font-family:var(--mono); font-size:.86rem; padding:13px 15px; outline:none;
+      transition:border-color .3s, box-shadow .3s; resize:vertical;
+    }
+    .fg input:focus,.fg textarea:focus { border-color:var(--cyan); box-shadow:0 0 0 2px rgba(0,174,255,.1); }
+    .fg input::placeholder,.fg textarea::placeholder { color:rgba(232,244,248,.25); }
+
+    /* ── FOOTER ── */
+    footer { position:relative; z-index:2; background:var(--bg); border-top:1px solid rgba(0,174,255,.12); padding:38px 0; }
+    .footer-inner { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+    .flogo { font-family:var(--head); font-size:1.2rem; font-weight:700; letter-spacing:3px; }
+    .flogo span { color:var(--cyan); }
+    .fcopy { font-family:var(--mono); font-size:.65rem; color:rgba(232,244,248,.35); letter-spacing:1px; }
+    .flinks { display:flex; gap:22px; }
+    .flinks a { font-family:var(--mono); font-size:.67rem; color:var(--annot); text-decoration:none; letter-spacing:2px; text-transform:uppercase; transition:color .25s; }
+    .flinks a:hover { color:var(--cyan); }
+
+    /* ── UTILS ── */
+    @keyframes fadeUp  { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+    @keyframes fadeIn  { from{opacity:0} to{opacity:1} }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:960px) {
+      .hero-inner { grid-template-columns:1fr; text-align:center; padding:30px 24px; }
+      .arm-wrap { max-width:280px; order:-1; }
+      .hero-bio { margin:0 auto; }
+      .hero-cta { justify-content:center; }
+      .about-grid { grid-template-columns:1fr; gap:36px; }
+      .stats-row { grid-template-columns:repeat(2,1fr); }
+      .skills-grid { grid-template-columns:1fr; }
+      .contact-grid { grid-template-columns:1fr; }
+    }
+    @media(max-width:600px) {
+      nav { padding:14px 20px; } nav.scrolled { padding:10px 20px; }
+      .nav-links { display:none; }
+      .nav-toggle { display:flex; }
+      .nav-links.open {
+        display:flex; flex-direction:column; position:fixed; inset:0;
+        background:rgba(1,11,20,.97); justify-content:center; align-items:center; gap:40px; z-index:999;
+      }
+      .nav-links.open a { font-size:.9rem; }
+      .container { padding:0 20px; }
+      section { padding:80px 0; }
+      .hero-inner { padding:20px 20px; }
+      .hero-cta { flex-direction:column; align-items:center; }
+      .hero-name { font-size:clamp(1.7rem, 8.5vw, 2.4rem); letter-spacing:2px; }
+      .hero-tagline { font-size:.66rem; letter-spacing:1px; }
+      .hero-bio { font-size:.9rem; }
+      .projects-grid { grid-template-columns:1fr; }
+      .stats-row { grid-template-columns:repeat(2,1fr); }
+      .corner-tag { right:20px; }
+      .sec-sub { margin-bottom:40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- GRID + FLOATERS -->
+<div class="bp-grid"></div>
+<svg class="floaters" viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <g class="gear" style="transform-origin:140px 180px">
+    <circle cx="140" cy="180" r="42" fill="none" stroke="#00aeff" stroke-width="1.5"/>
+    <circle cx="140" cy="180" r="24" fill="none" stroke="#00aeff" stroke-width="1"/>
+    <rect x="137" y="134" width="6" height="13" fill="#00aeff" rx="1"/>
+    <rect x="137" y="213" width="6" height="13" fill="#00aeff" rx="1"/>
+    <rect x="94"  y="177" width="13" height="6" fill="#00aeff" rx="1"/>
+    <rect x="173" y="177" width="13" height="6" fill="#00aeff" rx="1"/>
+    <rect x="109" y="147" width="6" height="13" fill="#00aeff" rx="1" transform="rotate(45 112 153)"/>
+    <rect x="163" y="147" width="6" height="13" fill="#00aeff" rx="1" transform="rotate(-45 166 153)"/>
+  </g>
+  <g class="gear" style="transform-origin:1220px 580px">
+    <circle cx="1220" cy="580" r="62" fill="none" stroke="#00aeff" stroke-width="1.5"/>
+    <circle cx="1220" cy="580" r="34" fill="none" stroke="#00aeff" stroke-width="1"/>
+    <rect x="1217" y="513" width="6" height="16" fill="#00aeff" rx="1"/>
+    <rect x="1217" y="631" width="6" height="16" fill="#00aeff" rx="1"/>
+    <rect x="1150" y="577" width="16" height="6" fill="#00aeff" rx="1"/>
+    <rect x="1274" y="577" width="16" height="6" fill="#00aeff" rx="1"/>
+  </g>
+  <g class="gear" style="transform-origin:680px 740px">
+    <circle cx="680" cy="740" r="32" fill="none" stroke="#00aeff" stroke-width="1"/>
+    <circle cx="680" cy="740" r="17" fill="none" stroke="#00aeff" stroke-width=".8"/>
+    <rect x="677" y="704" width="6" height="10" fill="#00aeff" rx="1"/>
+    <rect x="677" y="766" width="6" height="10" fill="#00aeff" rx="1"/>
+    <rect x="644" y="737" width="10" height="6" fill="#00aeff" rx="1"/>
+    <rect x="706" y="737" width="10" height="6" fill="#00aeff" rx="1"/>
+  </g>
+  <!-- circuit traces -->
+  <path d="M320 90 L440 90 L440 140 L560 140" stroke="#00aeff" stroke-width="1" fill="none"/>
+  <circle cx="320" cy="90" r="3.5" fill="#00aeff"/><circle cx="560" cy="140" r="3.5" fill="#00aeff"/>
+  <path d="M820 210 L940 210 L940 270 L1040 270 L1040 320" stroke="#00aeff" stroke-width="1" fill="none"/>
+  <circle cx="820" cy="210" r="3.5" fill="#00aeff"/><circle cx="1040" cy="320" r="3.5" fill="#00aeff"/>
+  <!-- measure lines -->
+  <line x1="50" y1="420" x2="260" y2="420" stroke="#00aeff" stroke-width=".8"/>
+  <line x1="50" y1="415" x2="50"  y2="425" stroke="#00aeff" stroke-width=".8"/>
+  <line x1="260" y1="415" x2="260" y2="425" stroke="#00aeff" stroke-width=".8"/>
+  <text x="155" y="414" font-family="monospace" font-size="9" fill="#00aeff" text-anchor="middle">200mm</text>
+  <line x1="1050" y1="110" x2="1330" y2="110" stroke="#00aeff" stroke-width=".8"/>
+  <line x1="1050" y1="105" x2="1050" y2="115" stroke="#00aeff" stroke-width=".8"/>
+  <line x1="1330" y1="105" x2="1330" y2="115" stroke="#00aeff" stroke-width=".8"/>
+  <text x="1190" y="104" font-family="monospace" font-size="9" fill="#00aeff" text-anchor="middle">280mm</text>
+  <!-- pulse dots -->
+  <circle class="pdot" cx="590" cy="310" r="3" fill="none" stroke="#00aeff" stroke-width="1.2"/>
+  <circle class="pdot" cx="880" cy="480" r="3" fill="none" stroke="#00aeff" stroke-width="1.2"/>
+  <circle class="pdot" cx="430" cy="640" r="3" fill="none" stroke="#00aeff" stroke-width="1.2"/>
+</svg>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#home" class="nav-logo">JEM<span>.</span></a>
+  <button class="nav-toggle" id="navBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#studies">Studies</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section id="home" class="hero">
+  <div class="hero-inner">
+
+    <!-- TEXT -->
+    <div>
+      <p class="hero-label">// PORTFOLIO_V2 — SYSTEM ONLINE</p>
+      <h1 class="hero-name"><span id="tw"></span><span class="cursor"></span></h1>
+      <p class="hero-tagline">Engineering Student · Builder · Southampton, UK</p>
+      <p class="hero-bio">Self-taught developer, 19, studying an Access to HE Diploma in Engineering. I hold university offers for 2027 entry, and build software and hardware projects alongside the course.</p>
+      <div class="hero-cta">
+        <a href="#projects" class="btn btn-primary">View Projects</a>
+        <a href="#contact" class="btn btn-outline">Get in Touch</a>
+      </div>
+    </div>
+
+    <!-- ROBOT ARM SVG -->
+    <div class="arm-wrap" id="armWrap" title="Click to reassemble">
+      <svg id="armSvg" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- drawing reference lines (always faint) -->
+        <line x1="200" y1="60" x2="200" y2="380" stroke="rgba(0,174,255,0.07)" stroke-width=".6" stroke-dasharray="6,4"/>
+        <line x1="60"  y1="200" x2="340" y2="200" stroke="rgba(0,174,255,0.07)" stroke-width=".6" stroke-dasharray="6,4"/>
+
+        <!-- title block -->
+        <text x="12" y="18"  font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(0,174,255,0.55)">MECH-ARM-3DOF</text>
+        <text x="12" y="28"  font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.35)">REV 2.4 — JEM-001</text>
+        <line x1="10" y1="32" x2="120" y2="32" stroke="rgba(0,174,255,0.3)" stroke-width=".5"/>
+        <text x="390" y="414" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.35)" text-anchor="end">SCALE 1:1</text>
+
+        <!-- ═══ PART: BASE PLATE ═══ -->
+        <g class="arm-part" id="pBase">
+          <rect x="125" y="345" width="150" height="22" rx="2.5"
+                fill="#0a2235" stroke="#00aeff" stroke-width="1.4"/>
+          <!-- bolt holes -->
+          <circle cx="145" cy="356" r="3.5" fill="none" stroke="#00aeff" stroke-width="1"/>
+          <circle cx="255" cy="356" r="3.5" fill="none" stroke="#00aeff" stroke-width="1"/>
+          <circle cx="200" cy="356" r="2" fill="rgba(0,174,255,0.3)"/>
+          <!-- mid line -->
+          <line x1="125" y1="356" x2="275" y2="356" stroke="rgba(0,174,255,0.18)" stroke-width=".6"/>
+          <!-- label + dims (hidden initially) -->
+          <text class="alabel" x="200" y="382" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">BASE PLATE — [A1]</text>
+          <line class="adim" x1="125" y1="388" x2="275" y2="388" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="125" y1="384" x2="125" y2="392" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="275" y1="384" x2="275" y2="392" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <text class="adim" x="200" y="400" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">150mm</text>
+        </g>
+
+        <!-- ═══ PART: COLUMN ═══ -->
+        <g class="arm-part" id="pCol">
+          <rect x="186" y="258" width="28" height="87" rx="2"
+                fill="#0a2235" stroke="#00aeff" stroke-width="1.4"/>
+          <line x1="194" y1="268" x2="194" y2="337" stroke="rgba(0,174,255,0.18)" stroke-width=".6"/>
+          <line x1="206" y1="268" x2="206" y2="337" stroke="rgba(0,174,255,0.18)" stroke-width=".6"/>
+          <!-- cross-hatch detail -->
+          <line x1="186" y1="290" x2="214" y2="290" stroke="rgba(0,174,255,0.12)" stroke-width=".6"/>
+          <line x1="186" y1="310" x2="214" y2="310" stroke="rgba(0,174,255,0.12)" stroke-width=".6"/>
+          <text class="alabel" x="135" y="300" text-anchor="end" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">COLUMN [B1]</text>
+          <line class="adim" x1="220" y1="258" x2="220" y2="345" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="216" y1="258" x2="224" y2="258" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="216" y1="345" x2="224" y2="345" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <text class="adim" x="232" y="305" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">87mm</text>
+        </g>
+
+        <!-- ═══ PART: SHOULDER JOINT ═══ -->
+        <g class="arm-part" id="pShoulder">
+          <circle cx="200" cy="257" r="18" fill="#0a2235" stroke="#00aeff" stroke-width="1.4"/>
+          <circle cx="200" cy="257" r="8"  fill="none" stroke="rgba(0,174,255,0.5)" stroke-width=".8"/>
+          <circle cx="200" cy="257" r="3"  fill="#00aeff" opacity=".5"/>
+          <line x1="200" y1="244" x2="200" y2="270" stroke="rgba(0,174,255,0.35)" stroke-width=".8"/>
+          <line x1="187" y1="257" x2="213" y2="257" stroke="rgba(0,174,255,0.35)" stroke-width=".8"/>
+          <text class="alabel" x="120" y="244" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">SHOULDER</text>
+          <text class="alabel" x="120" y="254" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">JOINT [C1]</text>
+          <line class="adim" x1="182" y1="238" x2="218" y2="238" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <text class="adim" x="200" y="234" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">Ø36mm</text>
+        </g>
+
+        <!-- ═══ PART: ARM SEGMENT 1 ═══ -->
+        <g class="arm-part" id="pArm1">
+          <!-- thick arm body -->
+          <line x1="200" y1="257" x2="138" y2="182"
+                stroke="#0a2235" stroke-width="16" stroke-linecap="round"/>
+          <line x1="200" y1="257" x2="138" y2="182"
+                stroke="#00aeff" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- inner structural line -->
+          <line x1="200" y1="257" x2="138" y2="182"
+                stroke="rgba(0,174,255,0.15)" stroke-width="8" stroke-linecap="round"/>
+          <text class="alabel" x="150" y="208" text-anchor="end" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">ARM-SEG1 [D1]</text>
+          <text class="adim"  x="152" y="218" text-anchor="end" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">96mm</text>
+        </g>
+
+        <!-- ═══ PART: ELBOW JOINT ═══ -->
+        <g class="arm-part" id="pElbow">
+          <circle cx="137" cy="181" r="14" fill="#0a2235" stroke="#00aeff" stroke-width="1.4"/>
+          <circle cx="137" cy="181" r="6"  fill="none" stroke="rgba(0,174,255,0.5)" stroke-width=".8"/>
+          <circle cx="137" cy="181" r="2.5" fill="#00aeff" opacity=".5"/>
+          <line x1="137" y1="171" x2="137" y2="191" stroke="rgba(0,174,255,0.35)" stroke-width=".8"/>
+          <line x1="127" y1="181" x2="147" y2="181" stroke="rgba(0,174,255,0.35)" stroke-width=".8"/>
+          <text class="alabel" x="88" y="170" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">ELBOW [E1]</text>
+          <line class="adim" x1="123" y1="163" x2="151" y2="163" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <text class="adim" x="137" y="159" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">Ø28mm</text>
+        </g>
+
+        <!-- ═══ PART: ARM SEGMENT 2 ═══ -->
+        <g class="arm-part" id="pArm2">
+          <line x1="137" y1="181" x2="246" y2="128"
+                stroke="#0a2235" stroke-width="16" stroke-linecap="round"/>
+          <line x1="137" y1="181" x2="246" y2="128"
+                stroke="#00aeff" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="137" y1="181" x2="246" y2="128"
+                stroke="rgba(0,174,255,0.15)" stroke-width="8" stroke-linecap="round"/>
+          <text class="alabel" x="205" y="142" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">ARM-SEG2 [F1]</text>
+          <text class="adim"  x="205" y="152" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">120mm</text>
+        </g>
+
+        <!-- ═══ PART: WRIST + GRIPPER ═══ -->
+        <g class="arm-part" id="pClaw">
+          <!-- wrist -->
+          <circle cx="247" cy="127" r="12" fill="#0a2235" stroke="#00aeff" stroke-width="1.4"/>
+          <circle cx="247" cy="127" r="4.5" fill="#00aeff" opacity=".4"/>
+          <!-- finger 1 -->
+          <line x1="247" y1="118" x2="230" y2="93"  stroke="#0a2235" stroke-width="11" stroke-linecap="round"/>
+          <line x1="247" y1="118" x2="230" y2="93"  stroke="#00aeff" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- finger 2 -->
+          <line x1="247" y1="118" x2="264" y2="93"  stroke="#0a2235" stroke-width="11" stroke-linecap="round"/>
+          <line x1="247" y1="118" x2="264" y2="93"  stroke="#00aeff" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- fingertips -->
+          <circle cx="230" cy="93" r="6" fill="#0a2235" stroke="#00aeff" stroke-width="1.2"/>
+          <circle cx="264" cy="93" r="6" fill="#0a2235" stroke="#00aeff" stroke-width="1.2"/>
+          <text class="alabel" x="278" y="100" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">END EFFECTOR</text>
+          <text class="alabel" x="278" y="110" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="#00aeff" opacity="0">GRIPPER [G1]</text>
+          <line class="adim" x1="230" y1="84" x2="264" y2="84" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="230" y1="80" x2="230" y2="88" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <line class="adim" x1="264" y1="80" x2="264" y2="88" stroke="rgba(0,174,255,0.6)" stroke-width=".7" opacity="0"/>
+          <text class="adim" x="247" y="80" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(0,174,255,0.65)" opacity="0">34mm</text>
+        </g>
+
+      </svg>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══════════════ ABOUT ═══════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="corner-tag">// SECTION_01</div>
+    <p class="sec-num reveal">01 // About</p>
+    <h2 class="sec-title reveal">About <span class="accent">Me</span></h2>
+    <div class="about-grid">
+      <div class="reveal">
+        <div class="photo-frame">
+          <div class="photo-txt">SUBJECT: JEM<br/>CLEARANCE: LVL 1<br/><br/>// PHOTO<br/>// COMING SOON</div>
+          <div class="photo-id">ID: JEM-001 // 2026</div>
+        </div>
+      </div>
+      <div>
+        <p class="reveal rd1">I'm 19 and based in <strong>Southampton</strong>, studying an <strong>Access to HE Diploma in Engineering (Mechanical)</strong> — mechanical engineering, design, maths and chemistry. I hold offers for a robotics or engineering degree starting in <strong>2027</strong>.</p>
+        <p class="reveal rd2">Most of what I know is self-taught. I learn by building the thing and then fixing what breaks: a local AI assistant, a coding platform, browser extensions, and a paper-trading bot. Every project on this site exists for that reason.</p>
+        <p class="reveal rd3">Outside of study and work, I build tools for myself: Obsidian plugins, automation pipelines, and web apps. If it's a problem worth solving, I'll build something to fix it.</p>
+        <div class="tags reveal rd4">
+          <span class="tag">Robotics</span>
+          <span class="tag">Mechanical Design</span>
+          <span class="tag">Self-taught</span>
+          <span class="tag">Builder</span>
+        </div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card reveal rd1"><span class="stat-n">27</span><span class="stat-l">Projects Below</span></div>
+      <div class="stat-card reveal rd2"><span class="stat-n">5</span><span class="stat-l">Offers for 2027</span></div>
+      <div class="stat-card reveal rd3"><span class="stat-n">10</span><span class="stat-l">Languages in CodeForge</span></div>
+      <div class="stat-card reveal rd4"><span class="stat-n">∞</span><span class="stat-l">Curiosity</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ STUDIES ═══════════════ -->
+<section id="studies" class="section-dark">
+  <div class="container">
+    <div class="corner-tag">// SECTION_02</div>
+    <p class="sec-num reveal">02 // Studies</p>
+    <h2 class="sec-title reveal">Engineering <span class="accent">Studies</span></h2>
+    <p class="sec-sub reveal">What I have finished, what I am doing now, and the university offers I hold for 2027 entry.</p>
+
+    <ol class="timeline">
+      <li class="tl-item reveal rd1">
+        <div class="tl-head">
+          <span class="tl-year">2023</span>
+          <span class="pstatus s-done">Complete</span>
+        </div>
+        <h3 class="tl-title">7 GCSEs</h3>
+        <p class="tl-where">Wildern School</p>
+      </li>
+
+      <li class="tl-item reveal rd2">
+        <div class="tl-head">
+          <span class="tl-year">2023 — 2024</span>
+          <span class="pstatus s-done">Complete</span>
+        </div>
+        <h3 class="tl-title">Level 2 Business</h3>
+        <p class="tl-where">Eastleigh College</p>
+      </li>
+
+      <li class="tl-item reveal rd3">
+        <div class="tl-head">
+          <span class="tl-year">2026</span>
+          <span class="pstatus s-done">Complete</span>
+        </div>
+        <h3 class="tl-title">Level 2 Engineering</h3>
+      </li>
+
+      <li class="tl-item reveal rd1">
+        <div class="tl-head">
+          <span class="tl-year">2026 — 2027</span>
+          <span class="pstatus s-proto">In progress</span>
+        </div>
+        <h3 class="tl-title">Access to HE Diploma in Engineering (Mechanical)</h3>
+        <p class="tl-where">Southampton City College</p>
+      </li>
+
+      <li class="tl-item reveal rd2">
+        <div class="tl-head">
+          <span class="tl-year">2027 entry</span>
+          <span class="pstatus s-plan">Offers held</span>
+        </div>
+        <h3 class="tl-title">University offers</h3>
+        <ul class="tl-list">
+          <li><strong>Bournemouth University</strong> — Robotics and Autonomous Systems</li>
+          <li><strong>University of Portsmouth</strong> — Mechanical and Manufacturing Engineering</li>
+          <li><strong>University of Portsmouth</strong> — Robotics and AI</li>
+          <li><strong>Solent University</strong> — Mechanical Engineering</li>
+          <li><strong>University of Southampton</strong> — offer held</li>
+        </ul>
+      </li>
+    </ol>
+
+    <p class="tl-note reveal">An offer is a place I have been offered, not a place accepted. Nothing is confirmed until results are in.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ PROJECTS ═══════════════ -->
+<section id="projects" class="section-dark">
+  <div class="container">
+    <div class="corner-tag">// SECTION_03</div>
+    <p class="sec-num reveal">03 // Projects</p>
+    <h2 class="sec-title reveal">Project <span class="accent">Archive</span></h2>
+    <p class="sec-sub reveal">Things I've built — tools, systems, experiments. Hover or tap a card to view its technical schematic.</p>
+    <!-- FEATURED ROW label -->
+    <p style="font-family:var(--mono);font-size:.65rem;letter-spacing:3px;color:var(--cyan);text-transform:uppercase;margin-bottom:18px;opacity:.8;" class="reveal">★ &nbsp;FEATURED BUILDS</p>
+    <div class="projects-grid" style="margin-bottom:40px;">
+
+      <!-- ★ CYBER — FEATURED -->
+      <div class="proj-card reveal rd1" style="height:360px;">
+        <div class="proj-inner" style="height:360px;">
+          <div class="proj-front" style="border-color:var(--cyan);border-style:solid;background:rgba(0,20,38,.92);">
+            <span class="pstatus s-active">★ Featured</span>
+            <h3 class="ptitle" style="color:var(--cyan);">Cyber</h3>
+            <p class="pdesc">Private multi-agent AI assistant: a router hands each request to a specialist agent, all running on local models. Voice in and out, Obsidian vault memory, CAD from plain English (CadQuery to STEP/STL), and a privacy officer that keeps personal data on my own machine.</p>
+            <div class="ptags"><span class="ptag">FastAPI</span><span class="ptag">Ollama</span><span class="ptag">Multi-agent</span><span class="ptag">CadQuery</span><span class="ptag">Docker</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Technical Schematic</span>
+            <h3 class="back-title">Cyber — Architecture</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">SERVER:</span><span>FastAPI + live event stream</span></div>
+              <div class="srow"><span class="slbl">VOICE:</span><span>STT → LLM → TTS pipeline</span></div>
+              <div class="srow"><span class="slbl">AGENTS:</span><span>Router + specialist agents</span></div>
+              <div class="srow"><span class="slbl">CAD:</span><span>NL → CadQuery → STEP/STL</span></div>
+              <div class="srow"><span class="slbl">MODELS:</span><span>Local (Ollama), private by default</span></div>
+              <div class="srow"><span class="slbl">STATUS:</span><span>Active development</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ★ CODEFORGE — FEATURED -->
+      <div class="proj-card reveal rd2" style="height:360px;">
+        <div class="proj-inner" style="height:360px;">
+          <div class="proj-front" style="border-color:var(--cyan);border-style:solid;background:rgba(0,20,38,.92);">
+            <span class="pstatus s-active">★ Featured</span>
+            <h3 class="ptitle" style="color:var(--cyan);">CodeForge</h3>
+            <p class="pdesc">Full coding education platform for young learners. 10 programming languages and 450 hand-written, code-checked lessons, 3 difficulty tiers, XP + badge progression system, and a live in-browser code editor — zero backend required.</p>
+            <div class="ptags"><span class="ptag">HTML/JS</span><span class="ptag">Live Editor</span><span class="ptag">10 Languages</span><span class="ptag">450 Lessons</span><span class="ptag">XP System</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Technical Schematic</span>
+            <h3 class="back-title">CodeForge — Architecture</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Pure HTML + JS</span></div>
+              <div class="srow"><span class="slbl">LANGS:</span><span>10 (Python, JS, C++, Rust …)</span></div>
+              <div class="srow"><span class="slbl">CONTENT:</span><span>450 lessons, 3 tiers</span></div>
+              <div class="srow"><span class="slbl">EDITOR:</span><span>Live in-browser REPL</span></div>
+              <div class="srow"><span class="slbl">PROGRESS:</span><span>XP + badge system</span></div>
+              <div class="srow"><span class="slbl">BACKEND:</span><span>None — fully static</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ALL PROJECTS -->
+    <p style="font-family:var(--mono);font-size:.65rem;letter-spacing:3px;color:rgba(0,174,255,.55);text-transform:uppercase;margin-bottom:18px;" class="reveal">ALL PROJECTS &nbsp;—&nbsp; 25</p>
+    <div class="projects-grid">
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-active">Working</span>
+            <h3 class="ptitle">HFT Paper Bot</h3>
+            <p class="pdesc">A crypto market-making bot that quotes a bid and an ask all day and manages its own inventory. It runs on a simulated market only: paper money, no exchange account, no real trades.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Market Making</span><span class="ptag">354 Tests</span><span class="ptag">Paper Only</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">HFT Paper Bot</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, asyncio, SQLite</span></div>
+              <div class="srow"><span class="slbl">RISK:</span><span>Position caps and kill switch</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>Local simulator, paper only</span></div>
+              <div class="srow"><span class="slbl">TESTS:</span><span>354 pass</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">Jarvis</h3>
+            <p class="pdesc">An Obsidian plugin that reads the note I have open and answers in a side panel, with buttons for summary, tasks, rewrite and explain. Installed and used on my own vault.</p>
+            <div class="ptags"><span class="ptag">TypeScript</span><span class="ptag">Obsidian</span><span class="ptag">Chat Panel</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Jarvis</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>TypeScript, Obsidian API</span></div>
+              <div class="srow"><span class="slbl">UI:</span><span>Side panel, streaming text</span></div>
+              <div class="srow"><span class="slbl">NEEDS:</span><span>A hosted model key</span></div>
+              <div class="srow"><span class="slbl">NOTE:</span><span>Reads the open note as context</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">LeadFlow</h3>
+            <p class="pdesc">A lead app for trades: pipeline, calendar, quotes and invoices, plus an automation that texts a caller back when a call is missed. Tested on made-up data; no client has signed yet, so it is not live.</p>
+            <div class="ptags"><span class="ptag">JavaScript</span><span class="ptag">n8n</span><span class="ptag">PWA</span><span class="ptag">No Clients Yet</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">LeadFlow</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Vanilla JS, n8n, Apps Script</span></div>
+              <div class="srow"><span class="slbl">TESTS:</span><span>235 checks pass</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>On my PC and phone</span></div>
+              <div class="srow"><span class="slbl">LIMIT:</span><span>Never run on a real number</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">NotebookLocal</h3>
+            <p class="pdesc">A local app that turns a link, a PDF or pasted text into a narrated slideshow video, with a teacher mode that adds a quiz. Tested with stand-in text and pictures; no full run on my PC yet.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Flask</span><span class="ptag">Ollama</span><span class="ptag">Piper Voice</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">NotebookLocal</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, Flask, PyMuPDF</span></div>
+              <div class="srow"><span class="slbl">OUTPUT:</span><span>1280x720 MP4 with voiceover</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>localhost, offline model</span></div>
+              <div class="srow"><span class="slbl">LIMIT:</span><span>First real run still to do</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">PDF to MP3</h3>
+            <p class="pdesc">Turns any PDF into an MP3 read by a local neural voice, with no upload and no page limit. A 3,000-page file starts speaking in 0.2 seconds and stays under 150 MB of memory.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">PyMuPDF</span><span class="ptag">Kokoro</span><span class="ptag">Tkinter</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">PDF to MP3</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, ONNX voice, LAME</span></div>
+              <div class="srow"><span class="slbl">SPEED:</span><span>About 2.3x real time</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>On my PC, offline</span></div>
+              <div class="srow"><span class="slbl">TESTS:</span><span>Headers, columns, resume</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">TradeSkills</h3>
+            <p class="pdesc">A quiz app for 19 trades in a Duolingo style: 1,216 questions, XP and streaks, in one React file. A ready web build saves progress in the browser; it is not hosted yet.</p>
+            <div class="ptags"><span class="ptag">React</span><span class="ptag">19 Trades</span><span class="ptag">1,216 Questions</span><span class="ptag">Offline</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">TradeSkills</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>React, single file</span></div>
+              <div class="srow"><span class="slbl">SAVES:</span><span>Browser storage</span></div>
+              <div class="srow"><span class="slbl">BUILD:</span><span>Ready to host in web/</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Put it on a host</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">Local AI Agent</h3>
+            <p class="pdesc">An offline assistant for my notes: Llama 3.1 8B on the local GPU through LM Studio, called from Obsidian with a prompt written for my vault. No cloud calls, no keys.</p>
+            <div class="ptags"><span class="ptag">Llama 3.1 8B</span><span class="ptag">LM Studio</span><span class="ptag">Obsidian</span><span class="ptag">Offline</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Local AI Agent</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>LM Studio, Local GPT plugin</span></div>
+              <div class="srow"><span class="slbl">MODEL:</span><span>Llama 3.1 8B, Q4_K_M</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>AMD GPU, Vulkan</span></div>
+              <div class="srow"><span class="slbl">LIMIT:</span><span>Not yet run on the full vault</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">OFM Agency</h3>
+            <p class="pdesc">A local dashboard where a manager approves drafted posts and replies for creator accounts, with a database, a login and an approval queue. Platform posting is mocked; nothing is online.</p>
+            <div class="ptags"><span class="ptag">Next.js</span><span class="ptag">Database</span><span class="ptag">Approval Queue</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">OFM Agency</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>TypeScript, local database</span></div>
+              <div class="srow"><span class="slbl">PAGES:</span><span>16 screens</span></div>
+              <div class="srow"><span class="slbl">POSTING:</span><span>Mocked, not connected</span></div>
+              <div class="srow"><span class="slbl">LOGIN:</span><span>Manager account, approval queue</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">SocialHub</h3>
+            <p class="pdesc">A Windows app that posts to seven platforms from one queue, with scheduling, drip posting, threads and retry. Tested against mocked APIs; never used on a live account.</p>
+            <div class="ptags"><span class="ptag">Electron</span><span class="ptag">JavaScript</span><span class="ptag">7 Platforms</span><span class="ptag">Queue</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">SocialHub</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Electron, JavaScript</span></div>
+              <div class="srow"><span class="slbl">SITES:</span><span>Bluesky, Mastodon, Telegram…</span></div>
+              <div class="srow"><span class="slbl">TESTED:</span><span>Mocked APIs only</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>One real post</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">CloudHub</h3>
+            <p class="pdesc">A desktop app that puts several Google Drive and OneDrive accounts in one window, with photo previews and auto-reconnect. It compiles cleanly; no account has been connected yet.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Google Drive</span><span class="ptag">OneDrive</span><span class="ptag">Desktop</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">CloudHub</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, Tkinter</span></div>
+              <div class="srow"><span class="slbl">SIZE:</span><span>About 1,550 lines</span></div>
+              <div class="srow"><span class="slbl">LOGINS:</span><span>Stored outside the app folder</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Connect one account</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">Hampshire Free Finder</h3>
+            <p class="pdesc">Finds free things in Hampshire, from events and freebies to council help and NHS costs, and lists them in ten tabs. The command-line version runs clean; the phone version is not deployed.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Flask</span><span class="ptag">Scraping</span><span class="ptag">PWA</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Hampshire Free Finder</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, Flask, BeautifulSoup</span></div>
+              <div class="srow"><span class="slbl">LAST RUN:</span><span>45 entries, 83 links</span></div>
+              <div class="srow"><span class="slbl">CACHE:</span><span>30 minutes per source</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Deploy to a free host</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">JobSwipe</h3>
+            <p class="pdesc">A swipe-style job page that pulls live listings from three job APIs, and a Chrome extension that fills application forms from a saved profile. Both load; the extension has not filled a real form.</p>
+            <div class="ptags"><span class="ptag">JavaScript</span><span class="ptag">Chrome Ext</span><span class="ptag">Job APIs</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">JobSwipe</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Vanilla JS, Manifest V3</span></div>
+              <div class="srow"><span class="slbl">SITES:</span><span>Greenhouse, Lever, Workable</span></div>
+              <div class="srow"><span class="slbl">SAVES:</span><span>Browser storage</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>One real application</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">Jay2 Command Center</h3>
+            <p class="pdesc">An always-on wall display for my vault, plus a scheduling assistant you can message on Telegram. Built and syntax-checked; the first real run on the PC is still to do.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Wall Display</span><span class="ptag">Telegram</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Jay2 Command Center</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, web page, Telegram</span></div>
+              <div class="srow"><span class="slbl">SHOWS:</span><span>Projects, deadlines, weather</span></div>
+              <div class="srow"><span class="slbl">TESTED:</span><span>Syntax only</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Run it on the PC</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">AutoClicker</h3>
+            <p class="pdesc">A small desktop autoclicker: 1 to 1,000 clicks a second, any mouse button, a hotkey that works inside games, and settings that are saved between runs.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Tkinter</span><span class="ptag">pynput</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">AutoClicker</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, Tkinter</span></div>
+              <div class="srow"><span class="slbl">RANGE:</span><span>1 to 1,000 CPS</span></div>
+              <div class="srow"><span class="slbl">INPUT:</span><span>Global hook</span></div>
+              <div class="srow"><span class="slbl">STATE:</span><span>Saved to disk</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">AI Email Rewriter</h3>
+            <p class="pdesc">A Chrome extension that adds a side panel to Gmail and Outlook and rewrites the selected email in one of five tones. It runs on my own free API key, with no cost per request.</p>
+            <div class="ptags"><span class="ptag">JavaScript</span><span class="ptag">Chrome Ext</span><span class="ptag">Manifest V3</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">AI Email Rewriter</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Content script, MV3</span></div>
+              <div class="srow"><span class="slbl">TONES:</span><span>5 presets</span></div>
+              <div class="srow"><span class="slbl">MODEL:</span><span>Free hosted endpoint</span></div>
+              <div class="srow"><span class="slbl">COST:</span><span>Nothing per request</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-active">Working</span>
+            <h3 class="ptitle">Free Games Claimer</h3>
+            <p class="pdesc">Python scripts that claim each week’s free games on Epic and itch.io, tidy the Steam wishlist, and build a library page of everything I own. Runs on my PC, kept private because it stores logins.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Playwright</span><span class="ptag">Steam</span><span class="ptag">Epic</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Free Games Claimer</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, Playwright</span></div>
+              <div class="srow"><span class="slbl">DOES:</span><span>Claims, wishlist, library page</span></div>
+              <div class="srow"><span class="slbl">SESSIONS:</span><span>Stay on my PC</span></div>
+              <div class="srow"><span class="slbl">NOTE:</span><span>Not published</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">Prosthetic Arm</h3>
+            <p class="pdesc">A design study for a 3D-printed hand and forearm driven by nitinol wire or servo tendons, with two Raspberry Pi control packages and 94 tests between them. CAD is finished; nothing is printed.</p>
+            <div class="ptags"><span class="ptag">CAD</span><span class="ptag">Raspberry Pi</span><span class="ptag">Nitinol</span><span class="ptag">sEMG</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Prosthetic Arm</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">CAD:</span><span>Servo Rev 2.1, nitinol Rev 3</span></div>
+              <div class="srow"><span class="slbl">TARGET:</span><span>3.5 N at the fingertips</span></div>
+              <div class="srow"><span class="slbl">TESTS:</span><span>94 across both builds</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Print one cartridge</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">Volumetric Haze</h3>
+            <p class="pdesc">An attempt at a free-standing 3D display made of lit mist that you can reach into with bare hands. The tracking half works: a cube follows my hand at 74 frames a second. No haze hardware is built.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">MediaPipe</span><span class="ptag">Arduino</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Volumetric Haze</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Python, MediaPipe, Arduino</span></div>
+              <div class="srow"><span class="slbl">WORKS:</span><span>Hand-tracked cube at 74 fps</span></div>
+              <div class="srow"><span class="slbl">BUILT:</span><span>Software only</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>One nozzle and one projector</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-plan">Planned</span>
+            <h3 class="ptitle">Waste to Energy</h3>
+            <p class="pdesc">A research report on a container-sized unit that gasifies waste and makes electricity, with the dioxin limits, hazardous ash rules and UK permit position checked against sources. No hardware is built.</p>
+            <div class="ptags"><span class="ptag">Research</span><span class="ptag">Energy</span><span class="ptag">UK Permits</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Waste to Energy</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">FORM:</span><span>Report and 3D model</span></div>
+              <div class="srow"><span class="slbl">CHECKED:</span><span>Emissions, ash, SWIP permit</span></div>
+              <div class="srow"><span class="slbl">SIZE:</span><span>About 100 to 300 kg/hr</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Ask the council, then build</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">End of Days Book</h3>
+            <p class="pdesc">A 28-chapter manual on water, food, shelter, fire, repair, radio and law for when the systems stop. Every chapter is fact-checked with sources, and print-ready PDFs are built.</p>
+            <div class="ptags"><span class="ptag">Writing</span><span class="ptag">28 Chapters</span><span class="ptag">Fact-checked</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">End of Days Book</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">FORM:</span><span>Print-ready PDF</span></div>
+              <div class="srow"><span class="slbl">WORK:</span><span>Sources per chapter</span></div>
+              <div class="srow"><span class="slbl">CHECKED:</span><span>Second pass done</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Print one copy</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">AI Accountant</h3>
+            <p class="pdesc">A local UK accounting prototype: receipt scanning with OCR, VAT, tax and mileage tracking, and PDF reports. It never ran end to end, so it is parked.</p>
+            <div class="ptags"><span class="ptag">Python</span><span class="ptag">Flask</span><span class="ptag">OCR</span><span class="ptag">SQLite</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">AI Accountant</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Flask, SQLite, Tesseract</span></div>
+              <div class="srow"><span class="slbl">AIM:</span><span>VAT, tax, mileage, reports</span></div>
+              <div class="srow"><span class="slbl">STATE:</span><span>Never ran end to end</span></div>
+              <div class="srow"><span class="slbl">NOTE:</span><span>Parked</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-proto">Prototype</span>
+            <h3 class="ptitle">JE Maintenance Site</h3>
+            <p class="pdesc">A one-page site for a local maintenance company: services, contact details and a call to action, in one HTML file. Built and checked; not live, because the client details are still placeholders.</p>
+            <div class="ptags"><span class="ptag">HTML/CSS</span><span class="ptag">Static</span><span class="ptag">Client Work</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">JE Maintenance Site</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>One HTML file, no build</span></div>
+              <div class="srow"><span class="slbl">CHECKED:</span><span>Phone and desktop</span></div>
+              <div class="srow"><span class="slbl">BLOCKED:</span><span>Real contact details</span></div>
+              <div class="srow"><span class="slbl">NOTE:</span><span>Not published</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd2">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-plan">Planned</span>
+            <h3 class="ptitle">Homelab</h3>
+            <p class="pdesc">A plan to run Pi-hole, Jellyfin and n8n on hardware at home, with a docker-compose file that validates. Nothing runs yet; it waits on fibre in February 2027.</p>
+            <div class="ptags"><span class="ptag">Docker</span><span class="ptag">Linux</span><span class="ptag">Pi-hole</span><span class="ptag">Jellyfin</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">Homelab</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">STACK:</span><span>Docker Compose, Linux Mint</span></div>
+              <div class="srow"><span class="slbl">BUILT:</span><span>Compose file, checklist</span></div>
+              <div class="srow"><span class="slbl">RUNS:</span><span>Nothing yet</span></div>
+              <div class="srow"><span class="slbl">WHEN:</span><span>February 2027</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd3">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-plan">Planned</span>
+            <h3 class="ptitle">SwarmClaw</h3>
+            <p class="pdesc">A setup guide for a swarm of crawling agents, written up as a PDF while I learn the pattern. No code yet.</p>
+            <div class="ptags"><span class="ptag">Guide</span><span class="ptag">Agents</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">SwarmClaw</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">FORM:</span><span>Setup guide PDF</span></div>
+              <div class="srow"><span class="slbl">BUILT:</span><span>Documentation only</span></div>
+              <div class="srow"><span class="slbl">NEXT:</span><span>Write the first crawler</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proj-card reveal rd1">
+        <div class="proj-inner">
+          <div class="proj-front">
+            <span class="pstatus s-done">Complete</span>
+            <h3 class="ptitle">This Portfolio</h3>
+            <p class="pdesc">The page you are reading: one self-contained HTML file with a blueprint look, an SVG robot arm that takes itself apart, and no framework or back end.</p>
+            <div class="ptags"><span class="ptag">HTML/CSS/JS</span><span class="ptag">SVG</span><span class="ptag">Single File</span></div>
+          </div>
+          <div class="proj-back">
+            <span class="back-lbl">// Notes</span>
+            <h3 class="back-title">This Portfolio</h3>
+            <div class="schematic">
+              <div class="srow"><span class="slbl">SIZE:</span><span>One .html file</span></div>
+              <div class="srow"><span class="slbl">ANIM:</span><span>CSS and SVG only</span></div>
+              <div class="srow"><span class="slbl">DEPS:</span><span>Google Fonts</span></div>
+              <div class="srow"><span class="slbl">BUILD:</span><span>None needed</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ SKILLS ═══════════════ -->
+<section id="skills">
+  <div class="container">
+    <div class="corner-tag">// SECTION_04</div>
+    <p class="sec-num reveal">04 // Skills</p>
+    <h2 class="sec-title reveal">Technical <span class="accent">Readouts</span></h2>
+    <p class="sec-sub reveal">Capability levels — updated continuously. Scroll to activate.</p>
+    <div class="skills-grid">
+
+      <div class="reveal rd1">
+        <h3 class="sg-title">Programming</h3>
+        <div class="skill-item"><div class="skill-meta"><span>Python</span><span class="skill-lvl">Intermediate — 65%</span></div><div class="skill-bar"><div class="skill-fill" data-w="65"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>JavaScript</span><span class="skill-lvl">Intermediate — 60%</span></div><div class="skill-bar"><div class="skill-fill" data-w="60"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>HTML &amp; CSS</span><span class="skill-lvl">Confident — 75%</span></div><div class="skill-bar"><div class="skill-fill" data-w="75"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>C / C++</span><span class="skill-lvl">Learning — 25%</span></div><div class="skill-bar"><div class="skill-fill" data-w="25"></div></div></div>
+      </div>
+
+      <div class="reveal rd2">
+        <h3 class="sg-title">AI &amp; Automation</h3>
+        <div class="skill-item"><div class="skill-meta"><span>Local models (Ollama)</span><span class="skill-lvl">Intermediate — 60%</span></div><div class="skill-bar"><div class="skill-fill" data-w="60"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Prompt Engineering</span><span class="skill-lvl">Confident — 70%</span></div><div class="skill-bar"><div class="skill-fill" data-w="70"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Workflow Automation</span><span class="skill-lvl">Intermediate — 60%</span></div><div class="skill-bar"><div class="skill-fill" data-w="60"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>OpenAI API</span><span class="skill-lvl">Beginner — 35%</span></div><div class="skill-bar"><div class="skill-fill" data-w="35"></div></div></div>
+      </div>
+
+      <div class="reveal rd3">
+        <h3 class="sg-title">Engineering</h3>
+        <div class="skill-item"><div class="skill-meta"><span>Circuit Analysis</span><span class="skill-lvl">Intermediate — 55%</span></div><div class="skill-bar"><div class="skill-fill" data-w="55"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Arduino</span><span class="skill-lvl">Beginner — 35%</span></div><div class="skill-bar"><div class="skill-fill" data-w="35"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Fusion 360 / CAD</span><span class="skill-lvl">Learning — 15%</span></div><div class="skill-bar"><div class="skill-fill" data-w="15"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>MATLAB</span><span class="skill-lvl">Learning — 20%</span></div><div class="skill-bar"><div class="skill-fill" data-w="20"></div></div></div>
+      </div>
+
+      <div class="reveal rd4">
+        <h3 class="sg-title">Tools &amp; Platforms</h3>
+        <div class="skill-item"><div class="skill-meta"><span>Git &amp; GitHub</span><span class="skill-lvl">Intermediate — 55%</span></div><div class="skill-bar"><div class="skill-fill" data-w="55"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Flask</span><span class="skill-lvl">Intermediate — 55%</span></div><div class="skill-bar"><div class="skill-fill" data-w="55"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>VS Code</span><span class="skill-lvl">Confident — 72%</span></div><div class="skill-bar"><div class="skill-fill" data-w="72"></div></div></div>
+        <div class="skill-item"><div class="skill-meta"><span>Obsidian</span><span class="skill-lvl">Expert — 90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ CONTACT ═══════════════ -->
+<section id="contact" class="section-dark">
+  <div class="container">
+    <div class="corner-tag">// SECTION_05</div>
+    <p class="sec-num reveal">05 // Contact</p>
+    <h2 class="sec-title reveal">Open <span class="accent">Channel</span></h2>
+    <p class="sec-sub reveal">Open to opportunities, collaborations, and interesting conversations.</p>
+    <div class="contact-grid">
+      <div class="reveal">
+        <div class="citem">
+          <div class="cicon">💻</div>
+          <div><p class="clbl">GitHub Profile</p><a href="https://github.com/jaydn5676543" target="_blank" rel="noopener" class="cval">github.com/jaydn5676543</a></div>
+        </div>
+        <div class="citem">
+          <div class="cicon">🎯</div>
+          <div><p class="clbl">Current Mission</p><span class="cval">Robotics degree, 2027 entry</span></div>
+        </div>
+      </div>
+      <div class="reveal rd2">
+        <p style="font-size:.96rem;color:var(--white-dim);line-height:1.9;margin-bottom:24px;">GitHub is the one place I take messages. You can open an issue on any repository there, or follow what I am building.</p>
+        <a href="https://github.com/jaydn5676543" target="_blank" rel="noopener" class="btn btn-outline">Open GitHub Profile →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <div class="flogo">JEM<span>.</span></div>
+    <p class="fcopy">© <span id="yr"></span> — Jaydn Elliott McCarthy — Built from scratch.</p>
+    <div class="flinks">
+      <a href="#home">Top ↑</a>
+      <a href="https://github.com/jaydn5676543" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── YEAR ──
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // ── NAV ──
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60), {passive:true});
+  const navBtn = document.getElementById('navBtn');
+  const navLinks = document.getElementById('navLinks');
+  navBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // ── SMOOTH SCROLL ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); }
+    });
+  });
+
+  // ── TYPEWRITER ──
+  const tw = document.getElementById('tw');
+  const text = 'JAYDN ELLIOTT\nMcCARTHY';
+  let i = 0;
+  function type() {
+    if (i < text.length) {
+      tw.innerHTML += text[i] === '\n' ? '<br>' : text[i];
+      i++;
+      setTimeout(type, i < 14 ? 95 : 72);
+    }
+  }
+  setTimeout(type, 700);
+
+  // ── ROBOT ARM DISASSEMBLY ──
+  const parts = document.querySelectorAll('.arm-part');
+  const targets = {
+    pBase:     {tx:   0, ty:  95, r:   0},
+    pCol:      {tx: -90, ty:  50, r: -14},
+    pShoulder: {tx:-135, ty: -75, r:   0},
+    pArm1:     {tx: -75, ty:-115, r:  28},
+    pElbow:    {tx:  95, ty:-115, r:   0},
+    pArm2:     {tx: 130, ty: -75, r: -22},
+    pClaw:     {tx:  85, ty:  48, r:  42},
+  };
+  let gone = false;
+
+  function disassemble() {
+    if (gone) return;
+    gone = true;
+    parts.forEach((p, idx) => {
+      const t = targets[p.id] || {tx:0, ty:0, r:0};
+      setTimeout(() => {
+        p.style.transition = 'transform 1.1s cubic-bezier(0.4,0,0.2,1)';
+        p.style.transform = `translate(${t.tx}px,${t.ty}px) rotate(${t.r}deg)`;
+        // Fade fills, show labels
+        p.querySelectorAll('[fill="#0a2235"]').forEach(el => {
+          el.style.transition = 'opacity .7s ease .4s';
+          el.style.opacity = '.06';
+        });
+        p.querySelectorAll('.alabel, .adim').forEach((el, li) => {
+          el.style.transition = `opacity .5s ease ${.85 + idx*.07 + li*.04}s`;
+          el.style.opacity = '1';
+        });
+      }, idx * 110);
+    });
+  }
+
+  function reassemble() {
+    gone = false;
+    parts.forEach(p => {
+      p.style.transition = 'transform .9s cubic-bezier(0.4,0,0.2,1)';
+      p.style.transform = 'translate(0,0) rotate(0deg)';
+      p.querySelectorAll('[fill="#0a2235"]').forEach(el => { el.style.opacity = '1'; });
+      p.querySelectorAll('.alabel, .adim').forEach(el => { el.style.opacity = '0'; });
+    });
+  }
+
+  // Trigger on load after typewriter
+  setTimeout(disassemble, 2400);
+
+  // Click arm to re-assemble then re-disassemble
+  document.getElementById('armWrap').addEventListener('click', () => {
+    if (gone) { reassemble(); setTimeout(disassemble, 2000); }
+  });
+
+  // ── INTERSECTION OBSERVER: REVEALS ──
+  const revObs = new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, {threshold: 0.1, rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+
+  // ── SKILL BARS ──
+  const skillObs = new IntersectionObserver((entries, obs) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const w = e.target.getAttribute('data-w');
+        e.target.style.width = w + '%';
+        obs.unobserve(e.target);
+      }
+    });
+  }, {threshold: 0.5});
+  document.querySelectorAll('.skill-fill').forEach(el => skillObs.observe(el));
+
+  // ── MOBILE CARD FLIP (TOUCH) ──
+  document.querySelectorAll('.proj-card').forEach(card => {
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+  });
+</script>
+</body>
+</html>
