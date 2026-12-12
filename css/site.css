@@ -3,7 +3,7 @@
    Space: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 px.
    Grid: twelve columns, 1200 px maximum; single column below 720 px.
    Surfaces: canvas and panel. Copper is the only accent hue.
-   Motion: 180 ms response, 420 ms reveal, 800 ms drift; eased, never required for reading.
+   Motion: 180 ms response, 420 ms reveal, 800 ms drift; 1300 ms opening type and 1100 ms arm movement.
 */
 :root{
   color-scheme:light dark;
@@ -24,6 +24,7 @@ body{margin:0;background:var(--canvas);color:var(--ink);font:var(--f-16)/1.65 Ar
 a{color:inherit;text-underline-offset:.2em}
 a:hover{color:var(--accent)}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.hero-drawing[role=button]:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
 svg{display:block;max-width:100%}
@@ -61,19 +62,26 @@ nav a{text-decoration:none;font-size:var(--f-14);font-weight:700;transition:colo
 .drawing-arm.inner{stroke:var(--accent);stroke-width:2}
 .drawing-joint{fill:var(--panel);stroke:var(--ink);stroke-width:4}
 .drawing-pin{fill:var(--accent)}
-.hero-name{margin:0 0 var(--s-24);font:800 var(--f-14)/1.65 Consolas,"Courier New",monospace;letter-spacing:.08em;color:var(--accent);white-space:nowrap}
-.hero-name span{display:inline-block;max-width:100%;overflow:hidden;vertical-align:bottom;animation:type-in var(--opening-type) steps(22,end) both,caret-blink 800ms step-end infinite;border-right:2px solid var(--accent)}
-.arm-piece{transform-box:view-box;animation:separate var(--opening-part) var(--ease) var(--opening-delay) both}
-.arm-base{--part-x:-16px;--part-y:18px}
-.arm-middle{--part-x:-8px;--part-y:-26px;animation-delay:calc(var(--opening-delay) + 110ms)}
-.arm-end{--part-x:28px;--part-y:-20px;animation-delay:calc(var(--opening-delay) + 220ms)}
-.arm-label{opacity:0;animation:label-in var(--reveal) var(--ease) calc(var(--opening-delay) + var(--opening-part)) both}
+.hero-name{margin:0 0 var(--s-24);font:800 clamp(var(--f-20),2.3vw,var(--f-26))/1.4 Consolas,"Courier New",monospace;letter-spacing:.08em;color:var(--accent);white-space:nowrap}
+.hero-name span{display:inline-block;max-width:100%;overflow:hidden;vertical-align:bottom}
+.opening-animate .hero-name span{animation:type-in var(--opening-type) steps(22,end) both,caret-blink 800ms step-end infinite;border-right:2px solid var(--accent)}
+.opening-animate .hero-drawing{cursor:pointer}
+.arm-part{transform-box:view-box;transition:transform var(--opening-part) var(--ease)}
+.opening-animate .arm-part{animation:separate var(--opening-part) var(--ease) calc(var(--opening-delay) + var(--part-delay)) both}
+#pBase{--part-x:0px;--part-y:30px;--part-r:0deg;--part-delay:0ms}
+#pCol{--part-x:-45px;--part-y:20px;--part-r:-8deg;--part-delay:110ms}
+#pShoulder{--part-x:-50px;--part-y:-20px;--part-r:0deg;--part-delay:220ms}
+#pArm1{--part-x:-15px;--part-y:-35px;--part-r:15deg;--part-delay:330ms}
+#pElbow{--part-x:30px;--part-y:-35px;--part-r:0deg;--part-delay:440ms}
+#pArm2{--part-x:45px;--part-y:-25px;--part-r:-12deg;--part-delay:550ms}
+#pClaw{--part-x:30px;--part-y:15px;--part-r:20deg;--part-delay:660ms}
+.opening-animate .alabel{animation:label-in var(--reveal) var(--ease) calc(var(--opening-delay) + var(--opening-part) + 400ms) both}
 @keyframes type-in{from{width:0}to{width:26ch}}
 @keyframes caret-blink{50%{border-color:transparent}}
-@keyframes separate{to{transform:translate(var(--part-x),var(--part-y))}}
+@keyframes separate{to{transform:translate(var(--part-x),var(--part-y)) rotate(var(--part-r))}}
 @keyframes label-in{to{opacity:1}}
 .hero-drawing text{fill:var(--muted);font:10px Arial,Helvetica,sans-serif;letter-spacing:2px}
-.hero-drawing p{margin:-.4rem 0 0;text-align:center;color:var(--muted);font-size:var(--f-12);letter-spacing:.05em}
+.hero-drawing p{margin:var(--s-8) 0 0;text-align:center;color:var(--muted);font-size:var(--f-12);letter-spacing:.05em}
 .statement-band{background:var(--inverse);color:var(--inverse-ink)}
 .band-inner{display:flex;align-items:center;justify-content:space-between;gap:var(--s-24);padding-block:var(--s-24)}
 .band-inner span{font-size:var(--f-12);font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
@@ -195,4 +203,4 @@ form .form-note{font-size:var(--f-12);margin:var(--s-8) 0 0}
 @media(max-width:440px){.model-stats{grid-template-columns:1fr 1fr}.model-stats div:last-child{grid-column:1/-1}.plant-view-note{font-size:var(--f-12)}.plant-stage-caption{font-size:.6rem}.hotspot{width:1rem;height:1rem}}
 @media(hover:none){.cursor-glow{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.backdrop,.cursor-glow{display:none!important}.hero-drawing,.feature-card,.plant-step{transform:none!important}}
-@media(max-width:720px){.hero{gap:var(--s-16);padding-block:var(--s-32)}.hero-drawing{order:-1;max-width:11rem}.hero-drawing p{display:none}}
+@media(max-width:720px){.hero{gap:var(--s-16);padding-block:var(--s-32)}.hero-drawing{order:-1;max-width:14rem}}

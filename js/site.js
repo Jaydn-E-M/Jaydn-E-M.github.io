@@ -18,6 +18,29 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return; // The inline SVG and all text remain available.
 
+  const hero = document.querySelector('.hero');
+  const drawing = hero?.querySelector('.hero-drawing');
+  if (hero && drawing) {
+    hero.classList.add('opening-animate');
+    drawing.setAttribute('role', 'button');
+    drawing.setAttribute('aria-label', 'Replay the robot arm opening animation');
+    drawing.tabIndex = 0;
+    drawing.querySelector('p').textContent = 'Select the drawing to replay its movement.';
+    let replayTimer;
+    const replay = () => {
+      clearTimeout(replayTimer);
+      hero.classList.remove('opening-animate');
+      replayTimer = setTimeout(() => hero.classList.add('opening-animate'), 1100);
+    };
+    drawing.addEventListener('click', replay);
+    drawing.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        replay();
+      }
+    });
+  }
+
   const backdrop = document.querySelector('#backdrop');
   const bg = backdrop.getContext('2d', { alpha: true });
   const plantCanvas = document.querySelector('#plant-canvas');
