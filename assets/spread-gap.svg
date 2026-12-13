@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="sg-title sg-desc" font-family="Arial, Helvetica, sans-serif">
-  <title id="sg-title">Measured BTCUSDT spread of 0.0021 bps against a 46.25 bps UMAUSDT full-spread edge scenario and a 20 bps maker round trip</title>
-  <desc id="sg-desc">Dot plot on a logarithmic scale from 0.001 to 100 basis points. BTCUSDT's measured spread is 0.0021 bps: not zero, but about 9,500 times smaller than the 20 bps cost of a maker round trip at the paper engine's placeholder fees of 10 bps a leg. UMAUSDT's full-spread edge scenario uses 46.25 bps, above the 20 bps line. Spreads come from 876 recorded quotes per market on 12 December 2026, 11:20 to 12:10 UTC. Paper study only.</desc>
+  <title id="sg-title">Measured bid-ask spread of BTCUSDT, 0.0021 bps, against UMAUSDT, 46.25 bps, with the 20 bps maker round trip marked</title>
+  <desc id="sg-desc">Dot plot on a logarithmic scale from 0.001 to 100 basis points. BTCUSDT's measured spread is 0.0021 bps: not zero, but about 9,500 times smaller than the 20 bps cost of a maker round trip at the paper engine's placeholder fees of 10 bps a leg. UMAUSDT's measured mean spread is 46.25 bps (median 46.40), above the 20 bps line; it is the most a round trip could capture. Spreads come from 876 recorded quotes per market on 12 December 2026, 11:20 to 12:10 UTC. Paper study only.</desc>
   <style>
     svg{
       --bg:#101d21; --panel:#192a2f; --ink:#f1f4ef; --muted:#c0cbc7; --line:#3b5155;
@@ -25,7 +25,7 @@
   <rect class="bg" width="760" height="560"/>
 
   <text class="t-title" x="24" y="50">Spread against the cost of a round trip</text>
-  <text class="t-sub" x="24" y="82">BTC measured; UMA edge scenario, basis points, log scale</text>
+  <text class="t-sub" x="24" y="82">Measured bid-ask spread, basis points, log scale</text>
 
   <!-- x = 60 + (log10(bps) + 3) x 120 -->
   <g class="grid">
@@ -47,7 +47,7 @@
   <line class="track" x1="60" y1="318" x2="660" y2="318"/>
   <line class="stem" x1="60" y1="318" x2="619.8" y2="318"/>
   <circle class="dot" cx="619.8" cy="318" r="8"/>
-  <text class="t-val" x="634" y="300">46.25 bps edge</text>
+  <text class="t-val" x="704" y="300" text-anchor="end">46.25 bps</text>
 
   <line class="axis" x1="60" y1="362" x2="660" y2="362"/>
   <g class="t-tick" text-anchor="middle">

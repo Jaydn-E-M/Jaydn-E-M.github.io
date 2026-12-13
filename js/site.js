@@ -1,4 +1,5 @@
-/* Small, shared animation loop. No network calls, storage or external code. */
+/* Small, shared animation loop. No network calls, storage or external code.
+   The theme toggle lives in theme.js. */
 (() => {
   'use strict';
 
@@ -89,11 +90,6 @@
   let pointerX = innerWidth / 2;
   let pointerY = innerHeight / 2;
   let movingPointer = false;
-  const frameTimes = [];
-  window.__portfolioPerf = { frameTimes, get averageFps() {
-    if (frameTimes.length < 2) return 0;
-    return Math.round(1000 * (frameTimes.length - 1) / (frameTimes.at(-1) - frameTimes[0]));
-  } };
 
   const glow = document.createElement('div');
   glow.className = 'cursor-glow';
@@ -432,8 +428,6 @@
     if (document.hidden || reduced.matches) return;
     if (time-lastFrame < 1000/30) { raf = requestAnimationFrame(tick); return; }
     lastFrame = time;
-    frameTimes.push(time);
-    if (frameTimes.length > 90) frameTimes.shift();
     updateStep();
     drawBackdrop(time);
     drawPlant(time);
