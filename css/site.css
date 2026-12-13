@@ -222,6 +222,11 @@ nav a{text-decoration:none;font-size:var(--f-14);font-weight:700;transition:colo
 .method-grid article{padding:var(--s-32);background:var(--panel);border-top:3px solid var(--accent)}
 .method-grid h3{font-size:var(--f-20)}
 .method-grid p{margin:0;color:var(--muted);font-size:var(--f-14)}
+.certificate-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--s-24);margin:0;padding:0;list-style:none}
+.certificate-list li{padding:var(--s-32);background:var(--panel);border-top:3px solid var(--accent)}
+.certificate-list h3{font-size:var(--f-20)}
+.certificate-list p{margin:0;color:var(--muted);font-size:var(--f-14)}
+.certificate-list .certificate-meta{color:var(--ink);font-weight:700;margin-bottom:var(--s-8)}
 .hardware-section{background:var(--panel);border-block:1px solid var(--line)}
 .hardware-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-16)}
 .hardware-links a{display:flex;flex-direction:column;gap:var(--s-12);min-height:10rem;padding:var(--s-24);background:var(--canvas);border:1px solid var(--line);text-decoration:none;transition:transform var(--fast),border-color var(--fast)}

@@ -114,6 +114,30 @@
     }
   }, { rootMargin: '0px 0px -5% 0px' });
   revealTargets.forEach(node => revealObserver.observe(node));
+
+  /* Certificates. Add one object per certificate here and the section appears on the page.
+     Name, awarding body, month and year, and one short line on what it covers.
+     No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
+  const CERTIFICATES = [
+    // { name: 'Emergency First Aid at Work', from: 'St John Ambulance', date: 'March 2026', covers: 'CPR, bleeding and the first response to a casualty.' }
+  ];
+  const certSection = document.querySelector('#certificates');
+  if (certSection && CERTIFICATES.length) {
+    const list = document.querySelector('#certificate-list');
+    for (const c of CERTIFICATES) {
+      const li = document.createElement('li');
+      const name = document.createElement('h3');
+      const meta = document.createElement('p');
+      const covers = document.createElement('p');
+      name.textContent = c.name;
+      meta.className = 'certificate-meta';
+      meta.textContent = `${c.from} · ${c.date}`;
+      covers.textContent = c.covers;
+      li.append(name, meta, covers);
+      list.append(li);
+    }
+    certSection.hidden = false;
+  }
   document.documentElement.classList.add('motion-ready');
 
   const visibility = new IntersectionObserver(entries => {
