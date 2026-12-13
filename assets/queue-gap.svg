@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" role="img" aria-labelledby="qg-title qg-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="qg-title">UMA queue clearance of 0.23% to 5.84% against the 44.4% of maker exits needed to break even</title>
+  <desc id="qg-desc">Bar chart on a 0 to 50% scale for the UMAUSDT paper study. To break even at the engine's placeholder fees, 44.4% of exits must fill as maker. The measured share of hypothetical best-level probes whose queue cleared within five seconds was 0.23% to 5.84%, depending on how much of the visible queue was ahead. The gap between the best measured case and the need is 38.6 percentage points; the need is 7.6 times the best measured case. At 5.84% the expected round trip costs 64.49 bps against at most 46.25 bps of edge. Queue clearance is not a measured fill rate. Paper study only; no real orders were placed.</desc>
+  <style>
+    svg{
+      --bg:#101d21; --panel:#192a2f; --ink:#f1f4ef; --muted:#c0cbc7; --line:#3b5155;
+      --warm:#d9773f; --cool:#2f9fc4;
+    }
+    .bg{fill:var(--bg)}
+    .axis{stroke:var(--line);stroke-width:1}
+    .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
+    .need{fill:var(--warm)}
+    .meas{fill:var(--cool)}
+    .gap{stroke:var(--ink);stroke-width:1.5;fill:none}
+    .gap-dash{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5}
+    .t-title{fill:var(--ink);font-size:30px;font-weight:700;letter-spacing:-.5px}
+    .t-sub{fill:var(--muted);font-size:20px}
+    .t-head{fill:var(--ink);font-size:22px;font-weight:700}
+    .t-val{fill:var(--ink);font-size:24px;font-weight:700}
+    .t-gap{fill:var(--ink);font-size:28px;font-weight:700}
+    .t-label{fill:var(--muted);font-size:20px}
+    .t-tick{fill:var(--muted);font-size:18px}
+    .t-note{fill:var(--muted);font-size:18px}
+  </style>
+
+  <rect class="bg" width="760" height="640"/>
+
+  <text class="t-title" x="24" y="50">Maker exits needed vs queue-clearance proxy</text>
+  <text class="t-sub" x="24" y="82">UMAUSDT paper study; five-second proxy is not a fill rate</text>
+
+  <!-- x = 40 + % x 13.6 ; 0 to 50% -->
+  <g class="grid">
+    <line x1="176" y1="112" x2="176" y2="410"/><line x1="312" y1="112" x2="312" y2="410"/>
+    <line x1="448" y1="112" x2="448" y2="410"/><line x1="584" y1="112" x2="584" y2="410"/>
+  </g>
+
+  <text class="t-head" x="40" y="140">Needed to break even</text>
+  <path class="need" d="M40 156H639.8a4 4 0 0 1 4 4V188a4 4 0 0 1 -4 4H40z"/>
+  <text class="t-val" x="652" y="183">44.4%</text>
+
+  <text class="t-head" x="40" y="244">Measured 5-second queue clearance</text>
+  <path class="meas" d="M43.1 260H115.4a4 4 0 0 1 4 4V292a4 4 0 0 1 -4 4H43.1z"/>
+  <text class="t-val" x="132" y="287">0.23% to 5.84%</text>
+
+  <!-- The gap, from best measured case to the need -->
+  <line class="gap-dash" x1="119.4" y1="340" x2="643.8" y2="340"/>
+  <path class="gap" d="M119.4 326V354M643.8 326V354M119.4 296V326M643.8 192V326"/>
+  <text class="t-gap" x="381.6" y="380" text-anchor="middle">Gap: 38.6 points</text>
+  <text class="t-label" x="381.6" y="406" text-anchor="middle">the need is 7.6 times the best case measured</text>
+
+  <line class="axis" x1="40" y1="430" x2="720" y2="430"/>
+  <g class="t-tick" text-anchor="middle">
+    <text x="44" y="458">0%</text><text x="176" y="458">10%</text><text x="312" y="458">20%</text>
+    <text x="448" y="458">30%</text><text x="584" y="458">40%</text><text x="712" y="458">50%</text>
+  </g>
+
+  <line class="axis" x1="24" y1="490" x2="736" y2="490"/>
+  <text class="t-note" x="24" y="518">Measured: 1,748 hypothetical best-level probes whose queue cleared</text>
+  <text class="t-note" x="24" y="542">within 5 s, from all to none of the visible queue ahead. Not a real fill rate.</text>
+  <text class="t-note" x="24" y="566">Need: full 46.25 bps spread captured, placeholder fees of 10 bps a leg.</text>
+  <text class="t-note" x="24" y="590">At 5.84% a round trip costs 64.49 bps against at most 46.25 bps of edge.</text>
+  <text class="t-note" x="24" y="614">Paper study only; no real orders. Source: HFT STATUS.md, cost_model.py.</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" width="760" height="660" role="img" aria-labelledby="cb-title cb-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="cb-title">Net fossil CO2 of the waste plant: base case 27,651 tonnes a year, range 20,290 to 37,364</title>
+  <desc id="cb-desc">Range chart. Net fossil carbon dioxide after the grid credit, in tonnes a year, for the 100,000 t/yr design-study plant. Base case 27,651 t/yr, drawn inside a band from 20,290 to 37,364 t/yr. The band comes from the fossil share of the carbon in the waste, which is 45.7% at the central case and 36.0% to 58.5% across 55 UK plants (Tolvik 2025), shown as a second, smaller bar. The grid credit of 7,027 t/yr at the DESNZ 2026 factor of 0.13096 t CO2e per MWh is already subtracted. Other uncertainties, such as the carbon content of the waste, are not inside the band.</desc>
+  <style>
+    svg{
+      --bg:#101d21; --panel:#192a2f; --ink:#f1f4ef; --muted:#c0cbc7; --line:#3b5155;
+      --warm:#d9773f; --cool:#2f9fc4;
+    }
+    .bg{fill:var(--bg)}
+    .axis{stroke:var(--line);stroke-width:1}
+    .track{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+    .band{fill:var(--cool);fill-opacity:.28}
+    .band-edge{stroke:var(--cool);stroke-width:2}
+    .best{stroke:var(--warm);stroke-width:3}
+    .best-dot{fill:var(--warm);stroke:var(--bg);stroke-width:2}
+    .t-title{fill:var(--ink);font-size:30px;font-weight:700;letter-spacing:-.5px}
+    .t-sub{fill:var(--muted);font-size:20px}
+    .t-head{fill:var(--ink);font-size:22px;font-weight:700}
+    .t-fig{fill:var(--ink);font-size:30px;font-weight:700}
+    .t-val{fill:var(--ink);font-size:22px;font-weight:700}
+    .t-label{fill:var(--muted);font-size:20px}
+    .t-tick{fill:var(--muted);font-size:18px}
+    .t-note{fill:var(--muted);font-size:18px}
+  </style>
+
+  <rect class="bg" width="760" height="660"/>
+
+  <text class="t-title" x="24" y="50">Net fossil CO<tspan font-size="20" dy="6">2</tspan><tspan dy="-6">: a range, not a point</tspan></text>
+  <text class="t-sub" x="24" y="82">Tonnes a year after the grid credit, design-study plant</text>
+
+  <!-- Net CO2 band: x = 40 + t/yr x 0.017 -->
+  <text class="t-label" x="510" y="138" text-anchor="middle">base case</text>
+  <text class="t-fig" x="510" y="174" text-anchor="middle">27,651</text>
+
+  <rect class="band" x="384.9" y="196" width="290.3" height="68"/>
+  <line class="band-edge" x1="384.9" y1="196" x2="384.9" y2="264"/>
+  <line class="band-edge" x1="675.2" y1="196" x2="675.2" y2="264"/>
+  <line class="best" x1="510.1" y1="188" x2="510.1" y2="272"/>
+  <circle class="best-dot" cx="510.1" cy="230" r="8"/>
+
+  <text class="t-val" x="384.9" y="298" text-anchor="middle">20,290</text>
+  <text class="t-label" x="384.9" y="322" text-anchor="middle">low</text>
+  <text class="t-val" x="675.2" y="298" text-anchor="middle">37,364</text>
+  <text class="t-label" x="675.2" y="322" text-anchor="middle">high</text>
+
+  <line class="axis" x1="40" y1="346" x2="720" y2="346"/>
+  <g class="axis">
+    <line x1="40" y1="346" x2="40" y2="354"/><line x1="210" y1="346" x2="210" y2="354"/>
+    <line x1="380" y1="346" x2="380" y2="354"/><line x1="550" y1="346" x2="550" y2="354"/>
+    <line x1="720" y1="346" x2="720" y2="354"/>
+  </g>
+  <g class="t-tick" text-anchor="middle">
+    <text x="40" y="376">0</text><text x="210" y="376">10,000</text><text x="380" y="376">20,000</text>
+    <text x="550" y="376">30,000</text><text x="704" y="376">40,000</text>
+  </g>
+
+  <!-- Fossil share: x = 40 + % x 6.8 -->
+  <text class="t-head" x="24" y="438">Fossil share of the carbon in the waste</text>
+  <line class="track" x1="40" y1="474" x2="720" y2="474"/>
+  <rect class="band" x="284.8" y="462" width="153" height="24"/>
+  <line class="band-edge" x1="284.8" y1="462" x2="284.8" y2="486"/>
+  <line class="band-edge" x1="437.8" y1="462" x2="437.8" y2="486"/>
+  <line class="best" x1="350.8" y1="456" x2="350.8" y2="492"/>
+  <circle class="best-dot" cx="350.8" cy="474" r="6"/>
+  <g class="t-tick" text-anchor="middle">
+    <text x="40" y="518">0%</text><text x="704" y="518">100%</text>
+    <text x="276" y="518">36.0%</text><text x="446" y="518">58.5%</text>
+  </g>
+  <text class="t-val" x="350.8" y="520" text-anchor="middle">45.7%</text>
+
+  <line class="axis" x1="24" y1="556" x2="736" y2="556"/>
+  <text class="t-note" x="24" y="584">Band: fossil share across 55 UK plants (Tolvik 2025). Grid credit of</text>
+  <text class="t-note" x="24" y="608">7,027 t/yr subtracted (DESNZ 2026, 0.13096 t CO₂e/MWh). Carbon content</text>
+  <text class="t-note" x="24" y="632">of the waste is not varied here, so the real spread is wider. Source: carbon.py.</text>
+</svg>

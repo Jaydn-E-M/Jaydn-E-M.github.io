@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="sg-title sg-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="sg-title">Measured BTCUSDT spread of 0.0021 bps against a 46.25 bps UMAUSDT full-spread edge scenario and a 20 bps maker round trip</title>
+  <desc id="sg-desc">Dot plot on a logarithmic scale from 0.001 to 100 basis points. BTCUSDT's measured spread is 0.0021 bps: not zero, but about 9,500 times smaller than the 20 bps cost of a maker round trip at the paper engine's placeholder fees of 10 bps a leg. UMAUSDT's full-spread edge scenario uses 46.25 bps, above the 20 bps line. Spreads come from 876 recorded quotes per market on 12 December 2026, 11:20 to 12:10 UTC. Paper study only.</desc>
+  <style>
+    svg{
+      --bg:#101d21; --panel:#192a2f; --ink:#f1f4ef; --muted:#c0cbc7; --line:#3b5155;
+      --warm:#d9773f; --cool:#2f9fc4;
+    }
+    .bg{fill:var(--bg)}
+    .axis{stroke:var(--line);stroke-width:1}
+    .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
+    .track{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+    .stem{stroke:var(--cool);stroke-width:2}
+    .dot{fill:var(--cool);stroke:var(--bg);stroke-width:2}
+    .cost{stroke:var(--warm);stroke-width:2.5;stroke-dasharray:8 6}
+    .t-title{fill:var(--ink);font-size:30px;font-weight:700;letter-spacing:-.5px}
+    .t-sub{fill:var(--muted);font-size:20px}
+    .t-head{fill:var(--ink);font-size:22px;font-weight:700}
+    .t-val{fill:var(--ink);font-size:22px;font-weight:700}
+    .t-label{fill:var(--muted);font-size:20px}
+    .t-tick{fill:var(--muted);font-size:18px}
+    .t-note{fill:var(--muted);font-size:18px}
+  </style>
+
+  <rect class="bg" width="760" height="560"/>
+
+  <text class="t-title" x="24" y="50">Spread against the cost of a round trip</text>
+  <text class="t-sub" x="24" y="82">BTC measured; UMA edge scenario, basis points, log scale</text>
+
+  <!-- x = 60 + (log10(bps) + 3) x 120 -->
+  <g class="grid">
+    <line x1="180" y1="150" x2="180" y2="340"/><line x1="300" y1="150" x2="300" y2="340"/>
+    <line x1="420" y1="150" x2="420" y2="340"/><line x1="540" y1="150" x2="540" y2="340"/>
+  </g>
+
+  <line class="cost" x1="576.1" y1="136" x2="576.1" y2="340"/>
+  <text class="t-val" x="566" y="124" text-anchor="end">20 bps maker round trip</text>
+
+  <text class="t-head" x="60" y="168">BTCUSDT</text>
+  <line class="track" x1="60" y1="196" x2="660" y2="196"/>
+  <line class="stem" x1="60" y1="196" x2="98.6" y2="196"/>
+  <circle class="dot" cx="98.6" cy="196" r="8"/>
+  <text class="t-val" x="116" y="230">0.0021 bps, not zero</text>
+  <text class="t-note" x="116" y="254">about 9,500 times below the 20 bps cost</text>
+
+  <text class="t-head" x="60" y="294">UMAUSDT</text>
+  <line class="track" x1="60" y1="318" x2="660" y2="318"/>
+  <line class="stem" x1="60" y1="318" x2="619.8" y2="318"/>
+  <circle class="dot" cx="619.8" cy="318" r="8"/>
+  <text class="t-val" x="634" y="300">46.25 bps edge</text>
+
+  <line class="axis" x1="60" y1="362" x2="660" y2="362"/>
+  <g class="t-tick" text-anchor="middle">
+    <text x="60" y="390">0.001</text><text x="180" y="390">0.01</text><text x="300" y="390">0.1</text>
+    <text x="420" y="390">1</text><text x="540" y="390">10</text><text x="660" y="390">100</text>
+  </g>
+  <text class="t-label" x="60" y="420">each step to the right is ten times wider</text>
+
+  <line class="axis" x1="24" y1="452" x2="736" y2="452"/>
+  <text class="t-note" x="24" y="480">876 recorded quotes per market, 12 Dec 2026, 11:20 to 12:10 UTC.</text>
+  <text class="t-note" x="24" y="504">BTC: median. UMA: mean (median 46.40). Fees are placeholders,</text>
+  <text class="t-note" x="24" y="528">10 bps a leg; no venue schedule recorded. Paper study only.</text>
+</svg>

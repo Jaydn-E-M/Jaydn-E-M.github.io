@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1000" width="760" height="1000" role="img" aria-labelledby="mb-title mb-desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="mb-title">Mass and energy balance of a 100,000 tonne a year waste-to-energy plant</title>
+  <desc id="mb-desc">Base case of Jaydn Elliott-McCarthy's design-study model, one average year of 7,656 running hours. In: 100,000 t/yr of waste, 480,000 t/yr of air and 57,320 t/yr of gas-cleaning reagents (quench water 55,000, hydrated lime 2,010, ammonia water 250, activated carbon 60). The waste contains 267,222 MWh/yr of heat, 34.9 MW while running. Steam carries 219,122 MWh/yr (28.6 MW) to the turbine; the generator gives 63,765 MWh/yr gross and 53,658 MWh/yr reaches the grid, 7.0 MW while running and 6.1 MW over the year, 20.1% net. Bottom ash is 21,000 t/yr: 2,500 ferrous metal, 500 non-ferrous metal and 18,000 to disposal. Combustion gas of 555,500 t/yr is cleaned; 610,140 t/yr of flue gas leaves the stack at 26.5 cubic metres a second, and 6,181 t/yr of hazardous APC residue is caught, including 3,500 t/yr of fly ash. Mass in and out both total 637,320 t/yr.</desc>
+  <style>
+    svg{
+      --bg:#101d21; --panel:#192a2f; --ink:#f1f4ef; --muted:#c0cbc7; --line:#3b5155;
+      --warm:#d9773f; --cool:#2f9fc4; --solid:#9aa8a6;
+    }
+    .bg{fill:var(--bg)}
+    .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+    .rule{stroke:var(--line);stroke-width:1}
+    .t-title{fill:var(--ink);font-size:30px;font-weight:700;letter-spacing:-.5px}
+    .t-sub{fill:var(--muted);font-size:20px}
+    .t-label{fill:var(--muted);font-size:20px}
+    .t-fig{fill:var(--ink);font-size:26px;font-weight:700}
+    .t-big{fill:var(--ink);font-size:30px;font-weight:700}
+    .t-body{fill:var(--ink);font-size:20px}
+    .t-note{fill:var(--muted);font-size:18px}
+    .warm-s{stroke:var(--warm)} .cool-s{stroke:var(--cool)} .solid-s{stroke:var(--solid)}
+    .warm-f{fill:var(--warm)} .cool-f{fill:var(--cool)} .solid-f{fill:var(--solid)}
+    .flow{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .cap{stroke-width:4;stroke-linecap:butt}
+  </style>
+  <defs>
+    <marker id="a-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="warm-f"/></marker>
+    <marker id="a-cool" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cool-f"/></marker>
+    <marker id="a-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="solid-f"/></marker>
+  </defs>
+
+  <rect class="bg" width="760" height="1000"/>
+
+  <!-- Heading -->
+  <text class="t-title" x="24" y="50">Waste-to-energy plant: one year in and out</text>
+  <text class="t-sub" x="24" y="82">Design-study model, base case, 7,656 running hours</text>
+  <g class="t-note">
+    <line class="flow solid-s" x1="24" y1="116" x2="52" y2="116"/><text x="60" y="122">Solids and liquids</text>
+    <line class="flow warm-s" x1="246" y1="116" x2="274" y2="116"/><text x="282" y="122">Energy</text>
+    <line class="flow cool-s" x1="378" y1="116" x2="406" y2="116"/><text x="414" y="122">Gas</text>
+  </g>
+
+  <!-- Inputs -->
+  <rect class="box" x="24" y="150" width="226" height="92" rx="6"/>
+  <line class="cap solid-s" x1="24" y1="151" x2="250" y2="151"/>
+  <text class="t-label" x="38" y="182">Waste in</text>
+  <text class="t-fig" x="38" y="222">100,000 t/yr</text>
+
+  <rect class="box" x="268" y="150" width="226" height="92" rx="6"/>
+  <line class="cap cool-s" x1="268" y1="151" x2="494" y2="151"/>
+  <text class="t-label" x="282" y="182">Air in</text>
+  <text class="t-fig" x="282" y="222">480,000 t/yr</text>
+
+  <rect class="box" x="512" y="150" width="226" height="180" rx="6"/>
+  <line class="cap solid-s" x1="512" y1="151" x2="738" y2="151"/>
+  <text class="t-label" x="526" y="182">Reagents in</text>
+  <text class="t-fig" x="526" y="222">57,320 t/yr</text>
+  <g class="t-note">
+    <text x="526" y="252">quench water 55,000</text>
+    <text x="526" y="274">hydrated lime 2,010</text>
+    <text x="526" y="296">ammonia water 250</text>
+    <text x="526" y="318">activated carbon 60</text>
+  </g>
+
+  <path class="flow solid-s" d="M137 242V286" marker-end="url(#a-solid)"/>
+  <path class="flow cool-s" d="M381 242V286" marker-end="url(#a-cool)"/>
+  <path class="flow solid-s" d="M625 330V356" marker-end="url(#a-solid)"/>
+
+  <!-- Furnace and boiler -->
+  <rect class="box" x="24" y="290" width="426" height="122" rx="6"/>
+  <line class="cap warm-s" x1="24" y1="291" x2="450" y2="291"/>
+  <text class="t-label" x="38" y="322">Furnace and boiler: heat in the waste</text>
+  <text class="t-big" x="38" y="362">267,222 MWh/yr</text>
+  <text class="t-body" x="38" y="394">34.9 MW while running</text>
+
+  <!-- Combustion gas to gas cleaning -->
+  <path class="flow cool-s" d="M450 392H508" marker-end="url(#a-cool)"/>
+
+  <rect class="box" x="512" y="360" width="226" height="112" rx="6"/>
+  <line class="cap cool-s" x1="512" y1="361" x2="738" y2="361"/>
+  <text class="t-label" x="526" y="392">Gas cleaning</text>
+  <text class="t-note" x="526" y="420">combustion gas in</text>
+  <text class="t-fig" x="526" y="454">555,500 t/yr</text>
+
+  <!-- Bottom ash -->
+  <path class="flow solid-s" d="M137 412V466" marker-end="url(#a-solid)"/>
+  <rect class="box" x="24" y="470" width="226" height="214" rx="6"/>
+  <line class="cap solid-s" x1="24" y1="471" x2="250" y2="471"/>
+  <text class="t-label" x="38" y="502">Bottom ash</text>
+  <text class="t-fig" x="38" y="540">21,000 t/yr</text>
+  <line class="rule" x1="38" y1="558" x2="236" y2="558"/>
+  <text class="t-note" x="38" y="584">of which, t/yr</text>
+  <g class="t-body">
+    <text x="38" y="614">Ferrous metal</text><text x="236" y="614" text-anchor="end">2,500</text>
+    <text x="38" y="644">Non-ferrous</text><text x="236" y="644" text-anchor="end">500</text>
+    <text x="38" y="674">To disposal</text><text x="236" y="674" text-anchor="end">18,000</text>
+  </g>
+
+  <!-- Steam and turbine -->
+  <path class="flow warm-s" d="M381 412V466" marker-end="url(#a-warm)"/>
+  <rect class="box" x="268" y="470" width="226" height="146" rx="6"/>
+  <line class="cap warm-s" x1="268" y1="471" x2="494" y2="471"/>
+  <text class="t-label" x="282" y="502">Steam to turbine</text>
+  <text class="t-fig" x="282" y="540">219,122 MWh/yr</text>
+  <text class="t-body" x="282" y="572">28.6 MW while running</text>
+  <text class="t-note" x="282" y="600">40 bar, 400 °C (typical)</text>
+
+  <path class="flow warm-s" d="M381 616V664" marker-end="url(#a-warm)"/>
+
+  <rect class="box" x="268" y="668" width="226" height="196" rx="6"/>
+  <line class="cap warm-s" x1="268" y1="669" x2="494" y2="669"/>
+  <text class="t-label" x="282" y="700">Electricity to grid</text>
+  <text class="t-fig" x="282" y="738">53,658 MWh/yr</text>
+  <text class="t-body" x="282" y="770">7.0 MW while running</text>
+  <text class="t-body" x="282" y="798">6.1 MW year average</text>
+  <text class="t-note" x="282" y="826">63,765 MWh/yr gross</text>
+  <text class="t-note" x="282" y="850">net 20.1% of the heat in</text>
+
+  <!-- Stack -->
+  <path class="flow cool-s" d="M660 472V516" marker-end="url(#a-cool)"/>
+  <rect class="box" x="512" y="520" width="226" height="140" rx="6"/>
+  <line class="cap cool-s" x1="512" y1="521" x2="738" y2="521"/>
+  <text class="t-label" x="526" y="552">Flue gas to stack</text>
+  <text class="t-fig" x="526" y="590">610,140 t/yr</text>
+  <text class="t-body" x="526" y="622">26.5 m³/s running</text>
+  <text class="t-note" x="526" y="648">1.50 m stack diameter</text>
+
+  <!-- APC residue, routed down the gutter -->
+  <path class="flow solid-s" d="M528 472V490H503V742H508" marker-end="url(#a-solid)"/>
+  <rect class="box" x="512" y="700" width="226" height="164" rx="6"/>
+  <line class="cap solid-s" x1="512" y1="701" x2="738" y2="701"/>
+  <text class="t-label" x="526" y="732">APC residue</text>
+  <text class="t-fig" x="526" y="770">6,181 t/yr</text>
+  <text class="t-body" x="526" y="800">fly ash 3,500</text>
+  <text class="t-note" x="526" y="826">salts, lime, carbon 2,681</text>
+  <text class="t-note" x="526" y="852">hazardous, 19 01 07*</text>
+
+  <!-- Balance and source -->
+  <line class="rule" x1="24" y1="896" x2="738" y2="896"/>
+  <text class="t-body" x="24" y="928">Mass in 637,320 t/yr = mass out 637,320 t/yr</text>
+  <text class="t-note" x="24" y="958">Source: waste_to_energy_project model (mass_balance.py, model.py, sizing.py).</text>
+  <text class="t-note" x="24" y="982">A design study, not a built plant. Fly ash is the boiler and filter dust.</text>
+</svg>
