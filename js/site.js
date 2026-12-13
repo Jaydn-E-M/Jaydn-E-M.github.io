@@ -70,15 +70,12 @@
     });
   }
 
-  const backdrop = document.querySelector('#backdrop');
-  const bg = backdrop.getContext('2d', { alpha: true });
   const plantCanvas = document.querySelector('#plant-canvas');
   const plantStage = document.querySelector('#plant-stage');
   const plantSection = document.querySelector('#plant');
   const steps = [...document.querySelectorAll('.plant-step')];
   const hotspotLayer = document.querySelector('#plant-hotspots');
   const progressLabel = document.querySelector('#stage-progress');
-  const sceneSections = [...document.querySelectorAll('[data-backdrop]')];
   const counters = [...document.querySelectorAll('[data-count]')];
   let webgl = null;
   let plantVisible = false;
@@ -193,91 +190,6 @@
   try { webgl = initialiseWebGL(); } catch (error) { console.warn('Plant model uses the SVG diagram:', error.message); }
   steps[0].classList.add('is-active');
 
-  const particleSeeds = Array.from({ length: 36 }, (_, i) => ({
-    x: ((i * 67.41) % 100) / 100,
-    y: ((i * 39.83) % 100) / 100,
-    r: 1 + (i % 3),
-    speed: .12 + (i % 6) * .025
-  }));
-  let bgW = 0, bgH = 0, bgRatio = 1;
-  function resizeBackdrop() {
-    const ratio = Math.min(devicePixelRatio || 1, 1.5);
-    if (bgW === innerWidth && bgH === innerHeight && bgRatio === ratio) return;
-    bgW = innerWidth; bgH = innerHeight; bgRatio = ratio;
-    backdrop.width = Math.round(bgW * ratio);
-    backdrop.height = Math.round(bgH * ratio);
-    bg.setTransform(ratio, 0, 0, ratio, 0, 0);
-  }
-  const colour = () => getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
-  function backdropMode() {
-    const y = innerHeight * .5;
-    return sceneSections.find(node => { const r = node.getBoundingClientRect(); return r.top <= y && r.bottom > y; })?.dataset.backdrop || 'particles';
-  }
-  function drawBackdrop(time) {
-    resizeBackdrop();
-    bg.clearRect(0, 0, bgW, bgH);
-    const rgb = colour();
-    const mode = backdropMode();
-    if (mode === 'particles') {
-      for (const seed of particleSeeds) {
-        const x = seed.x * bgW + Math.sin(time * .0002 + seed.y * 8) * 16;
-        const y = (seed.y * bgH - time * seed.speed * .015 % bgH + bgH) % bgH;
-        bg.beginPath(); bg.arc(x, y, seed.r, 0, Math.PI * 2);
-        bg.fillStyle = `rgba(${rgb},.28)`; bg.fill();
-      }
-    } else if (mode === 'heat') {
-      for (let row = 0; row < 15; row++) {
-        bg.beginPath();
-        const y = bgH * row / 14;
-        for (let x = 0; x <= bgW; x += 32) {
-          const wave = Math.sin(x * .012 + row * .8 + time * .0006) * 8;
-          if (x === 0) bg.moveTo(x, y + wave); else bg.lineTo(x, y + wave);
-        }
-        bg.strokeStyle = `rgba(${rgb},.14)`; bg.lineWidth = 1; bg.stroke();
-      }
-    } else if (mode === 'contours') {
-      for (let ring = 0; ring < 9; ring++) {
-        bg.beginPath();
-        for (let j = 0; j <= 64; j++) {
-          const a = j / 64 * Math.PI * 2;
-          const r = 70 + ring * 46 + Math.sin(a * 4 + time * .00035 + ring) * 10;
-          const x = bgW * .68 + Math.cos(a) * r;
-          const y = bgH * .5 + Math.sin(a) * r * .72;
-          if (j === 0) bg.moveTo(x, y); else bg.lineTo(x, y);
-        }
-        bg.strokeStyle = `rgba(${rgb},.13)`; bg.stroke();
-      }
-    } else if (mode === 'grid') {
-      const shift = (time * .004) % 44;
-      for (let x = -44; x < bgW + 44; x += 44) {
-        bg.beginPath(); bg.moveTo(x + shift, 0); bg.lineTo(x + shift - 100, bgH);
-        bg.strokeStyle = `rgba(${rgb},.10)`; bg.stroke();
-      }
-    } else if (mode === 'sparks') {
-      for (let i = 0; i < 26; i++) {
-        const seed = particleSeeds[i];
-        const x = (seed.x * bgW + time * seed.speed * .01) % bgW;
-        const y = seed.y * bgH + Math.sin(time * .0003 + i) * 8;
-        bg.beginPath(); bg.moveTo(x, y); bg.lineTo(x + 12, y - 18);
-        bg.strokeStyle = `rgba(${rgb},.16)`; bg.stroke();
-      }
-    } else if (mode === 'radar') {
-      const x = bgW * .22, y = bgH * .68;
-      for (let ring = 1; ring <= 6; ring++) {
-        bg.beginPath(); bg.arc(x, y, ring * 70 + Math.sin(time * .0004 + ring) * 4, 0, Math.PI * 2);
-        bg.strokeStyle = `rgba(${rgb},.13)`; bg.stroke();
-      }
-      const angle = time * .00017;
-      bg.beginPath(); bg.moveTo(x, y); bg.lineTo(x + Math.cos(angle) * 440, y + Math.sin(angle) * 440);
-      bg.strokeStyle = `rgba(${rgb},.14)`; bg.stroke();
-    } else {
-      const x = bgW * (.55 + .1 * Math.sin(time * .00025));
-      const y = bgH * (.5 + .1 * Math.cos(time * .0002));
-      const gradient = bg.createRadialGradient(x, y, 0, x, y, Math.max(bgW, bgH) * .7);
-      gradient.addColorStop(0, `rgba(${rgb},.20)`); gradient.addColorStop(1, `rgba(${rgb},0)`);
-      bg.fillStyle = gradient; bg.fillRect(0, 0, bgW, bgH);
-    }
-  }
 
   const parts = [
     { centre: [-3.1, .22, 0], size: [.85, 1.35, .9], colour: [112, 162, 165], stage: 0 },
@@ -429,7 +341,6 @@
     if (time-lastFrame < 1000/30) { raf = requestAnimationFrame(tick); return; }
     lastFrame = time;
     updateStep();
-    drawBackdrop(time);
     drawPlant(time);
     updateCounters(time);
     if (movingPointer) {
@@ -449,6 +360,6 @@
     marquee.classList.toggle('is-playing', marqueeVisible && !document.hidden);
     start();
   });
-  reduced.addEventListener('change', () => { if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; backdrop.getContext('2d').clearRect(0,0,backdrop.width,backdrop.height); plantStage.classList.remove('has-webgl'); hotspotLayer.hidden = true; } else { if (webgl) { plantStage.classList.add('has-webgl'); hotspotLayer.hidden = false; } start(); } });
+  reduced.addEventListener('change', () => { if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; plantStage.classList.remove('has-webgl'); hotspotLayer.hidden = true; } else { if (webgl) { plantStage.classList.add('has-webgl'); hotspotLayer.hidden = false; } start(); } });
   start();
 })();

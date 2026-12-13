@@ -1,9 +1,9 @@
 /* Hero: a pen-drawn gear pair, camera ride, then a pan up into 3D. */
 (() => {
   'use strict';
-  const cv = document.getElementById('hero-canvas');
+  const cv = document.getElementById('sheet-canvas');
   if (!cv) return;
-  const hero = cv.closest('.hero'), g = cv.getContext('2d', { alpha: true });
+  const g = cv.getContext('2d', { alpha: true });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const MOD = 2, Z1 = 24, Z2 = 16, R1 = Z1 * MOD / 2, R2 = Z2 * MOD / 2;
   const FIT = 120, NEAR = 26, FAR = 118;
@@ -67,21 +67,20 @@
     return cl(Math.min(d, Math.PI - d) / 1.1, 0, 1);
   };
   function resize() {
-    const r = hero.getBoundingClientRect();
-    w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+    w = Math.max(1, innerWidth); h = Math.max(1, innerHeight);
     const z = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(w * z); cv.height = Math.round(h * z);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     g.setTransform(z, 0, 0, z, 0, 0);
-    S = Math.min(w / (w < 600 ? 190 : 150), h / 165);
-    cy0 = h * (w < 600 ? 0.62 : 0.52);
+    S = Math.min(w / (w < 600 ? 175 : 150), h / 165);
+    cy0 = h * 0.5;
   }
   function render(pan) {
     const dist = NEAR + (FAR - NEAR) * pan;
     const tilt = 0.32 + 0.72 * pan + ty * 0.06;
     const rot = yaw + tx * 0.25 + 0.12 * pan;
     const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(rot), sy = Math.sin(rot);
-    const P = S * FIT, cxx = w * (w < 600 ? 0.5 : 0.66 - 0.09 * pan);
+    const P = S * FIT, cxx = w * 0.5;
     let live = 0;
     for (let i = 0; i < E.length; i++) {
       const e = E[i];
@@ -108,7 +107,7 @@
       const a = xs[i * 2], b = xs[i * 2 + 1], c = ys[i * 2], d = ys[i * 2 + 1];
       if (a === 1e5 || b === 1e5) continue;
       if ((a < -60 && b < -60) || (a > w + 60 && b > w + 60) || (c < -60 && d < -60) || (c > h + 60 && d > h + 60)) continue;
-      const r = dist / av[i], dim = w < 600 ? 0.88 : 1;
+      const r = dist / av[i], dim = (w < 600 ? 0.88 : 1) * (1 - 0.38 * pan);
       g.strokeStyle = AL[cl(Math.round((0.18 + 0.42 * r) * dim / 0.7 * 31), 0, 31)];
       g.lineWidth = cl(0.5 + 0.9 * r, 0.45, 2);
       g.beginPath(); g.moveTo(a, c); g.lineTo(b, d); g.stroke();
@@ -144,14 +143,11 @@
     if (run) { if (!raf) raf = requestAnimationFrame(frame); } else { cancelAnimationFrame(raf); raf = 0; }
   };
   const still = () => { pen = SP; camX = 2; camY = 2; yaw = 0.35; render(1); yaw = 0; };
-  hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    tx = (e.clientX - r.left) / r.width * 1.2 - 0.6;
-    ty = (e.clientY - r.top) / r.height * 0.8 - 0.4;
+  addEventListener('pointermove', e => {
+    tx = e.clientX / w * 1.2 - 0.6;
+    ty = e.clientY / h * 0.8 - 0.4;
   }, { passive: true });
-  hero.addEventListener('pointerleave', () => { tx = ty = 0; });
   addEventListener('scroll', () => { scrolled = true; }, { passive: true });
-  new IntersectionObserver(e => go(e[0].isIntersecting), { rootMargin: '80px' }).observe(hero);
   document.addEventListener('visibilitychange', () => go(!document.hidden));
   let timer;
   addEventListener('resize', () => {
@@ -163,5 +159,5 @@
 
   resize();
   build(w < 600);
-  if (calm.matches) still();
+  if (calm.matches) still(); else go(true);
 })();
