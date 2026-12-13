@@ -15,6 +15,34 @@
     window.location.href = `mailto:jaydnelliottmccarthy@gmail.com?subject=${subject}&body=${body}`;
   });
 
+  const lessonButton = document.querySelector('#lesson-open');
+  if (lessonButton) {
+    lessonButton.hidden = false;
+    let loaded = false;
+    lessonButton.addEventListener('click', async () => {
+      const mount = document.querySelector('#lesson-demo');
+      if (!loaded) {
+        lessonButton.disabled = true;
+        try {
+          const { mountLesson } = await import('./lesson-demo.js');
+          mountLesson(mount);
+          loaded = true;
+          lessonButton.setAttribute('aria-expanded', 'true');
+        } catch {
+          mount.textContent = 'The lesson could not load. Please try again.';
+        }
+        lessonButton.disabled = false;
+      }
+      if (loaded) {
+        mount.querySelector('#lesson-title').focus({ preventScroll: true });
+        mount.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  }
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return; // The inline SVG and all text remain available.
 
