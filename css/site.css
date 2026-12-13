@@ -132,6 +132,8 @@ nav a{text-decoration:none;font-size:var(--f-14);font-weight:700;transition:colo
 .hotspot span{position:absolute;bottom:calc(100% + var(--s-12));left:50%;transform:translateX(-50%);min-width:max-content;padding:var(--s-8) var(--s-12);background:#f4f6f2;color:#102126;font-size:var(--f-12);font-weight:800;opacity:0;visibility:hidden;transition:opacity var(--fast)}
 .hotspot:hover span,.hotspot:focus-visible span{opacity:1;visibility:visible}
 .featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-16)}
+.case-grid{margin-bottom:var(--s-64)}
+.case-grid .feature-head{margin-bottom:var(--s-16)}
 .feature-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:var(--s-32);border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--panel);box-shadow:0 4px 20px rgba(12,30,35,.04);transition:transform var(--reveal) var(--ease),box-shadow var(--reveal) var(--ease),border-color var(--fast)}
 .feature-card:hover{transform:translateY(-.5rem);box-shadow:0 24px 60px rgba(0,0,0,.18);border-color:var(--accent)}
 .feature-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(400px circle at var(--pointer-x,50%) var(--pointer-y,0%),rgba(var(--accent-rgb),.10),transparent 65%);opacity:0;transition:opacity var(--fast)}
@@ -203,4 +205,4 @@ form .form-note{font-size:var(--f-12);margin:var(--s-8) 0 0}
 @media(max-width:440px){.model-stats{grid-template-columns:1fr 1fr}.model-stats div:last-child{grid-column:1/-1}.plant-view-note{font-size:var(--f-12)}.plant-stage-caption{font-size:.6rem}.hotspot{width:1rem;height:1rem}}
 @media(hover:none){.cursor-glow{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.backdrop,.cursor-glow{display:none!important}.hero-drawing,.feature-card,.plant-step{transform:none!important}}
-@media(max-width:720px){.hero{gap:var(--s-16);padding-block:var(--s-32)}.hero-drawing{order:-1;max-width:14rem}}
+@media(max-width:720px){.hero{gap:var(--s-16);padding-block:var(--s-24)}.hero-drawing{order:-1;max-width:10rem}.hero h1{font-size:clamp(var(--f-36),10vw,var(--f-52))}}
