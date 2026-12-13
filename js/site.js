@@ -437,9 +437,10 @@
       movingPointer = false;
     }
     const hero = document.querySelector('.hero');
+    const drawing = document.querySelector('.hero-drawing');
     if (hero.getBoundingClientRect().bottom > 0) {
       const drift = Math.min(28, Math.max(0, scrollY * .06));
-      document.querySelector('.hero-drawing').style.transform = `translateY(${drift}px)`;
+      if (drawing) drawing.style.transform = `translateY(${drift}px)`;
     }
     raf = requestAnimationFrame(tick);
   }
