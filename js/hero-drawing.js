@@ -107,7 +107,7 @@
       const a = xs[i * 2], b = xs[i * 2 + 1], c = ys[i * 2], d = ys[i * 2 + 1];
       if (a === 1e5 || b === 1e5) continue;
       if ((a < -60 && b < -60) || (a > w + 60 && b > w + 60) || (c < -60 && d < -60) || (c > h + 60 && d > h + 60)) continue;
-      const r = dist / av[i], dim = (w < 600 ? 0.88 : 1) * (1 - 0.38 * pan);
+      const r = dist / av[i], dim = (w < 600 ? 0.88 : 1) * (1 - 0.26 * pan);
       g.strokeStyle = AL[cl(Math.round((0.18 + 0.42 * r) * dim / 0.7 * 31), 0, 31)];
       g.lineWidth = cl(0.5 + 0.9 * r, 0.45, 2);
       g.beginPath(); g.moveTo(a, c); g.lineTo(b, d); g.stroke();
@@ -119,7 +119,7 @@
     if (now - last < 33) { raf = requestAnimationFrame(frame); return; }
     last = now;
     const dt = prev ? now - prev : 16; prev = now;
-    if (!scrolled) auto = Math.min(1, auto + dt / 13000);
+    if (!scrolled) auto = Math.min(1, auto + dt / 6000);
     const fromScroll = cl(scrollY / Math.max(1, innerHeight * 0.92), 0, 1);
     p += (Math.max(p, Math.max(auto, scrolled ? fromScroll : 0)) - p) * 0.07;
     if (p > 0.99 && !idleAt) idleAt = now;
@@ -134,7 +134,7 @@
     const m = Math.hypot(dx, dy);
     if (m > 3) { dx *= 3 / m; dy *= 3 / m; }
     camX += dx; camY += dy;
-    yaw = idleAt ? Math.max(0, now - idleAt) * 0.00006 : 0;
+    yaw = idleAt ? Math.max(0, now - idleAt) * 0.00016 : 0;
     render(pan);
     raf = requestAnimationFrame(frame);
   }
