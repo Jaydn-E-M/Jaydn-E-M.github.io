@@ -118,26 +118,6 @@
   /* Certificates. Add one object per certificate here and the section appears on the page.
      Name, awarding body, month and year, and one short line on what it covers.
      No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
-  const CERTIFICATES = [
-    // { name: 'Emergency First Aid at Work', from: 'St John Ambulance', date: 'March 2026', covers: 'CPR, bleeding and the first response to a casualty.' }
-  ];
-  const certSection = document.querySelector('#certificates');
-  if (certSection && CERTIFICATES.length) {
-    const list = document.querySelector('#certificate-list');
-    for (const c of CERTIFICATES) {
-      const li = document.createElement('li');
-      const name = document.createElement('h3');
-      const meta = document.createElement('p');
-      const covers = document.createElement('p');
-      name.textContent = c.name;
-      meta.className = 'certificate-meta';
-      meta.textContent = `${c.from} · ${c.date}`;
-      covers.textContent = c.covers;
-      li.append(name, meta, covers);
-      list.append(li);
-    }
-    certSection.hidden = false;
-  }
   document.documentElement.classList.add('motion-ready');
 
   const visibility = new IntersectionObserver(entries => {
@@ -150,12 +130,6 @@
   }, { rootMargin: '100px 0px' });
   visibility.observe(plantSection);
   visibility.observe(document.querySelector('.model-stats'));
-  const marquee = document.querySelector('.marquee-track');
-  let marqueeVisible = false;
-  new IntersectionObserver(entries => {
-    marqueeVisible = entries[0].isIntersecting;
-    marquee.classList.toggle('is-playing', marqueeVisible && !document.hidden);
-  }).observe(document.querySelector('.skills-marquee'));
 
   const labels = [
     ['Waste in', [-3.1, .9, .2], 'assumed input'],
@@ -381,9 +355,24 @@
   }
   function start() { if (!raf && !document.hidden && !reduced.matches) raf = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => {
-    marquee.classList.toggle('is-playing', marqueeVisible && !document.hidden);
     start();
   });
   reduced.addEventListener('change', () => { if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; plantStage.classList.remove('has-webgl'); hotspotLayer.hidden = true; } else { if (webgl) { plantStage.classList.add('has-webgl'); hotspotLayer.hidden = false; } start(); } });
   start();
+})();
+
+/* proof strip: pointer, focus and tap show one note, inline */
+(function(){
+  var s=document.querySelector('.proof-strip');if(!s)return;
+  var it=[].slice.call(s.querySelectorAll('.proof'));
+  function f(o,v){o.setAttribute('aria-expanded',v?'true':'false');o.querySelector('i').hidden=!v;}
+  function c(x){it.forEach(function(o){if(o!==x)f(o,false);});}
+  it.forEach(function(o){
+    var on=function(){c(o);f(o,true);},off=function(){f(o,false);};
+    o.addEventListener('click',function(){var v=o.getAttribute('aria-expanded')!=='true';c(o);f(o,v);});
+    o.addEventListener('focus',function(){if(o.matches(':focus-visible'))on();});
+    o.addEventListener('blur',off);
+    if(window.matchMedia('(hover:hover)').matches){o.addEventListener('mouseenter',on);o.addEventListener('mouseleave',off);}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')c(null);});
 })();
