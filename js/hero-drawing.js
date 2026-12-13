@@ -51,9 +51,10 @@
     ch([[48, -32], [56, -32]], false, 1);
     ch([[48, 32], [56, 32]], false, 1);
     ch([[31, -18], [44, -26], [52, -26]], false, 1);
-    const T = 7, face = z => { for (const [fx, fr] of [[ax, R1], [bx, R2]]) for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2; add([fx + Math.cos(a) * fr, Math.sin(a) * fr], [fx + Math.cos(b) * fr, Math.sin(b) * fr], 0, z, z); } };
+    const T = 10, S2 = T + 11, face = z => { for (const [fx, fr] of [[ax, R1], [bx, R2]]) for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2; add([fx + Math.cos(a) * fr, Math.sin(a) * fr], [fx + Math.cos(b) * fr, Math.sin(b) * fr], 0, z, z); } };
     face(T); face(-T);
     for (const [cx, cy] of [[-60, -46], [60, -46], [60, 54], [-60, 54], [ax - R1, 0], [ax + R1, 0], [bx - R2, 0], [bx + R2, 0]]) add([cx, cy], [cx, cy], 0, T, -T);
+    for (const fx of [ax, bx]) { add([fx, 0], [fx, 0], 0, S2, 0); add([fx, 0], [fx, 0], 0, 0, -S2); }
     xs = new Float32Array(E.length * 2); ys = new Float32Array(E.length * 2);
     av = new Float32Array(E.length); ord = E.map((e, i) => i);
   }
