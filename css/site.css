@@ -57,7 +57,7 @@ nav a{text-decoration:none;font-size:var(--f-14);font-weight:700;transition:colo
 .hero{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:center;gap:var(--s-32);min-height:46rem;padding-block:var(--s-96);isolation:isolate;overflow:hidden}
 .hero-canvas{position:absolute;top:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:0;pointer-events:none}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--canvas) 28%,rgba(var(--canvas-rgb),.86) 56%,rgba(var(--canvas-rgb),0) 86%)}
-@media(max-width:720px){.hero{padding-bottom:18rem}.hero::before{background:linear-gradient(180deg,var(--canvas) 30%,rgba(var(--canvas-rgb),.94) 62%,rgba(var(--canvas-rgb),.3) 84%,rgba(var(--canvas-rgb),0) 97%)}}
+@media(max-width:720px){.hero{padding-block:var(--s-16) var(--s-24);gap:var(--s-12)}.hero h1{margin-bottom:var(--s-16)}.hero .eyebrow,.hero-name{margin-bottom:var(--s-12)}.hero-intro,.hero-next{margin-bottom:var(--s-12)}.hero-next{margin-top:0}.hero-actions{margin-top:var(--s-16)}.hero::before{background:linear-gradient(180deg,rgba(var(--canvas-rgb),.8) 0%,rgba(var(--canvas-rgb),.92) 36%,rgba(var(--canvas-rgb),.88) 62%,rgba(var(--canvas-rgb),.34) 78%,rgba(var(--canvas-rgb),0) 94%)}}
 .hero-copy{position:relative;z-index:2;grid-column:1/8}
 .hero-drawing{grid-column:8/-1;justify-self:end;width:100%;max-width:28rem;will-change:transform}
 .hero h1{animation:headline var(--drift) var(--ease) both}
@@ -261,7 +261,7 @@ form .form-note{font-size:var(--f-12);margin:var(--s-8) 0 0}
 @media(max-width:440px){.model-stats{grid-template-columns:1fr 1fr}.model-stats div:last-child{grid-column:1/-1}.plant-view-note{font-size:var(--f-12)}.plant-stage-caption{font-size:.6rem}.hotspot{width:1rem;height:1rem}}
 @media(hover:none){.cursor-glow{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.backdrop,.cursor-glow{display:none!important}.hero-drawing,.feature-card,.plant-step{transform:none!important}}
-@media(max-width:720px){.hero{gap:var(--s-16);padding-block:var(--s-24) 18rem}.hero-drawing{order:-1;max-width:10rem}.hero h1{font-size:clamp(var(--f-36),10vw,var(--f-52))}}
+@media(max-width:720px){.hero{gap:var(--s-12);padding-block:var(--s-16) var(--s-24)}.hero-drawing{order:-1;max-width:10rem}.hero h1{font-size:clamp(var(--f-36),10vw,var(--f-52))}}
 @media(max-width:720px){.theme-toggle{position:absolute;top:var(--s-12);right:0;min-height:2.25rem}}
 @media print{
   @page{margin:16mm 14mm}

@@ -1,38 +1,21 @@
-/* Hero: a flat drawing of a meshing gear pair that draws itself on, then
-   swings into a 3D wireframe as you scroll. Gear points come from the maths
-   (module, teeth, pitch circle). The projection is hand-rolled: rotate,
-   perspective divide, depth-sorted weight. No library, no external file. */
+/* Hero: a pen-drawn gear pair, camera ride, then a pan up into 3D. */
 (() => {
   'use strict';
   const cv = document.getElementById('hero-canvas');
   if (!cv) return;
   const hero = cv.closest('.hero'), g = cv.getContext('2d', { alpha: true });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const MOD = 2, Z1 = 24, Z2 = 16;  // module, teeth per wheel
-  const R1 = Z1 * MOD / 2, R2 = Z2 * MOD / 2;  // pitch radii: 24 and 16
-  const CAM = 380, FOC = 460;                  // camera distance, focal length
-  let edges = [], span = 0, w = 1, h = 1, dpr = 1, xs, ys, zs, order;
-  let p = 0, tiltX = 0, tiltY = 0, idleAt = 0, auto = 0, scrolled = false;
-  let running = false, raf = 0, last = 0, prev = 0, rgb = '230,160,130';
-  const ALPHA = [];
-  const clamp = (n, a, b) => n < a ? a : n > b ? b : n;
-  const ease = (n, a, b) => { const t = clamp((n - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-
-  function add(a, b, k) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    edges.push({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], d: span, l, k });
-    span += l;
-  }
-  const chain = (pts, closed, k) => {
-    for (let i = 1; i < pts.length; i++) add(pts[i - 1], pts[i], k);
-    if (closed) add(pts[pts.length - 1], pts[0], k);
-  };
-  function ring(cx, cy, r, n, k) {
-    const pts = [];
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
-    chain(pts, true, k);
-  }
-  // One tooth: root, tip, tip, root, then a point on the root arc.
+  const MOD = 2, Z1 = 24, Z2 = 16, R1 = Z1 * MOD / 2, R2 = Z2 * MOD / 2;
+  const FIT = 120, NEAR = 26, FAR = 118;
+  let E = [], SP = 0, GS = 0, w = 1, h = 1, dpr = 1, xs, ys, av, ord, S = 1, cy0 = 0;
+  let p = 0, pen = 0, ci = 0, camX = -R2, camY = 0, yaw = 0, tx = 0, ty = 0;
+  let auto = 0, scrolled = false, idleAt = 0, run = false, raf = 0, last = 0, prev = 0, rgb = '230,160,130';
+  const AL = [];
+  const cl = (n, a, b) => n < a ? a : n > b ? b : n;
+  const ez = (n, a, b) => { const t = cl((n - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const add = (a, b, k) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); E.push({ x1: a[0], y1: a[1], x2: b[0], y2: b[1], d: SP, l, k }); SP += l; };
+  const ch = (pts, closed, k) => { for (let i = 1; i < pts.length; i++) add(pts[i - 1], pts[i], k); if (closed) add(pts[pts.length - 1], pts[0], k); };
+  const ring = (cx, cy, r, n, k) => { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } ch(pts, true, k); };
   function gear(cx, cy, z, phase, arc) {
     const rp = z * MOD / 2, rt = rp + MOD, rr = rp - 1.25 * MOD;
     const step = Math.PI * 2 / z, half = step * 0.3, tip = step * 0.16, pts = [];
@@ -44,131 +27,140 @@
       pts.push([cx + Math.cos(a + half) * rr, cy + Math.sin(a + half) * rr]);
       if (arc) pts.push([cx + Math.cos(a + step / 2) * rr, cy + Math.sin(a + step / 2) * rr]);
     }
-    chain(pts, true, 0);
+    ch(pts, true, 0);
   }
-
   function build(phone) {
-    edges = []; span = 0;
-    const ax = -R2, bx = R1, seg = phone ? 26 : 40;  // centres 40 apart
-    chain([[-60, -46], [60, -46], [60, 54], [-60, 54]], true, 1); // sheet frame
+    E = []; SP = 0; ci = 0;
+    const ax = -R2, bx = R1, seg = phone ? 24 : 36;
     gear(ax, 0, Z1, 0, !phone);
-    gear(bx, 0, Z2, Math.PI / Z2, !phone);           // teeth interleave
-    ring(ax, 0, R1, seg, 1); ring(bx, 0, R2, seg, 1);           // pitch circles
-    ring(ax, 0, 7, phone ? 12 : 18, 0); ring(bx, 0, 5, phone ? 10 : 14, 0); // bores
-    chain([[ax - R1 - 7, 0], [ax + R1 + 7, 0]], false, 1);      // centre lines
-    chain([[ax, -R1 - 7], [ax, R1 + 7]], false, 1);
-    chain([[bx - R2 - 7, 0], [bx + R2 + 7, 0]], false, 1);
-    chain([[bx, -R2 - 7], [bx, R2 + 7]], false, 1);
-    chain([[-40, 46], [40, 46]], false, 1);                     // width dimension
-    chain([[-40, 42], [-40, 50]], false, 1);
-    chain([[40, 42], [40, 50]], false, 1);
-    chain([[-40, -2], [-40, 46]], false, 1);
-    chain([[40, -2], [40, 46]], false, 1);
-    chain([[52, -32], [52, 32]], false, 1);                     // height dimension
-    chain([[48, -32], [56, -32]], false, 1);
-    chain([[48, 32], [56, 32]], false, 1);
-    chain([[31, -18], [44, -26], [52, -26]], false, 1);         // leader line
-    xs = new Float32Array(edges.length * 2);
-    ys = new Float32Array(edges.length * 2);
-    zs = new Float32Array(edges.length * 2);
-    order = edges.map((e, i) => i);
+    gear(bx, 0, Z2, Math.PI / Z2, !phone);
+    GS = SP;
+    ch([[-60, -46], [60, -46], [60, 54], [-60, 54]], true, 1);
+    ring(ax, 0, R1, seg, 1); ring(bx, 0, R2, seg, 1);
+    ring(ax, 0, 7, phone ? 10 : 16, 0); ring(bx, 0, 5, phone ? 8 : 12, 0);
+    ch([[ax - R1 - 7, 0], [ax + R1 + 7, 0]], false, 1);
+    ch([[ax, -R1 - 7], [ax, R1 + 7]], false, 1);
+    ch([[bx - R2 - 7, 0], [bx + R2 + 7, 0]], false, 1);
+    ch([[bx, -R2 - 7], [bx, R2 + 7]], false, 1);
+    ch([[-40, 46], [40, 46]], false, 1);
+    ch([[-40, 42], [-40, 50]], false, 1);
+    ch([[40, 42], [40, 50]], false, 1);
+    ch([[-40, -2], [-40, 46]], false, 1);
+    ch([[40, -2], [40, 46]], false, 1);
+    ch([[52, -32], [52, 32]], false, 1);
+    ch([[48, -32], [56, -32]], false, 1);
+    ch([[48, 32], [56, 32]], false, 1);
+    ch([[31, -18], [44, -26], [52, -26]], false, 1);
+    xs = new Float32Array(E.length * 2); ys = new Float32Array(E.length * 2);
+    av = new Float32Array(E.length); ord = E.map((e, i) => i);
   }
-
+  const at = len => {
+    while (ci < E.length - 1 && E[ci].d + E[ci].l < len) ci++;
+    const e = E[ci], t = e.l ? cl((len - e.d) / e.l, 0, 1) : 0;
+    return [e.x1 + (e.x2 - e.x1) * t, e.y1 + (e.y2 - e.y1) * t];
+  };
+  const bend = len => {
+    let i = ci;
+    while (i < E.length - 1 && E[i].d < len + 7) i++;
+    const a = E[ci], b = E[i];
+    const d = Math.abs(Math.atan2(a.y2 - a.y1, a.x2 - a.x1) - Math.atan2(b.y2 - b.y1, b.x2 - b.x1));
+    return cl(Math.min(d, Math.PI - d) / 1.1, 0, 1);
+  };
   function resize() {
     const r = hero.getBoundingClientRect();
-    w = Math.max(1, Math.round(r.width));
-    h = Math.max(1, Math.round(r.height));
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * dpr);
-    cv.height = Math.round(h * dpr);
-    cv.style.width = w + 'px';
-    cv.style.height = h + 'px';
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
+    const z = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * z); cv.height = Math.round(h * z);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    g.setTransform(z, 0, 0, z, 0, 0);
+    S = Math.min(w / (w < 600 ? 190 : 150), h / 165);
+    cy0 = h * (w < 600 ? 0.62 : 0.52);
   }
-
-  function paint(now) {
-    const phone = w < 600;
-    const turn = ease(p, 0.32, 0.94), drawn = ease(p, 0, 0.34) * span;
-    const pitch = turn * 1.12 + tiltX * 0.5;
-    const idle = idleAt ? Math.max(0, now - idleAt) : 0;
-    const yaw = 0.1 + turn * 0.5 + idle * 0.00009 + tiltY * 0.35;
-    const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const s = Math.min(w / (phone ? 152 : 150), h / 200) * (phone ? 1.1 : 1.15);
-    const ox = w * (phone ? 0.5 : 0.68), oy = h * (phone ? 0.8 : 0.54);
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < edges.length; i++) {
-      const e = edges[i];
+  function render(pan) {
+    const dist = NEAR + (FAR - NEAR) * pan;
+    const tilt = 0.32 + 0.72 * pan + ty * 0.06;
+    const rot = yaw + tx * 0.25 + 0.12 * pan;
+    const ct = Math.cos(tilt), st = Math.sin(tilt), cy = Math.cos(rot), sy = Math.sin(rot);
+    const P = S * FIT, cxx = w * (w < 600 ? 0.5 : 0.66 - 0.09 * pan);
+    let live = 0;
+    for (let i = 0; i < E.length; i++) {
+      const e = E[i];
+      let d1 = 0, d2 = 0;
       for (let j = 0; j < 2; j++) {
-        const x = j ? e.x2 : e.x1, y = j ? e.y2 : e.y1;
-        const y1 = y * cp, z1 = y * sp;                 // the sheet starts at z = 0
+        const x = (j ? e.x2 : e.x1) - camX, y = camY - (j ? e.y2 : e.y1);
+        const y1 = y * ct, z1 = -y * st;
         const x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
-        const k = FOC / (CAM + z2), n = i * 2 + j;
-        xs[n] = ox + x2 * k * s;
-        ys[n] = oy - y1 * k * s;
-        zs[n] = z2;
-        if (z2 < lo) lo = z2;
-        if (z2 > hi) hi = z2;
+        const depth = dist - z2, n = i * 2 + j;
+        if (j) d2 = depth; else d1 = depth;
+        if (depth > 9) { const m = P / depth; xs[n] = cxx + x2 * m; ys[n] = cy0 - y1 * m; }
+        else { xs[n] = 1e5; ys[n] = 1e5; }
       }
+      av[i] = (d1 > 9 && d2 > 9) ? (d1 + d2) / 2 : -1;
+      if (av[i] > 0) live++;
     }
-    const range = hi - lo || 1;
-    order.sort((a, b) => zs[b * 2] + zs[b * 2 + 1] - zs[a * 2] - zs[a * 2 + 1]);
     g.clearRect(0, 0, w, h);
+    if (!live) return;
+    ord.sort((a, b) => av[b] - av[a]);
     g.lineCap = 'round';
-    for (const i of order) {
-      const e = edges[i];
-      if (e.d + e.l > drawn) continue;                  // the pen has not got here yet
-      const near = (hi - (zs[i * 2] + zs[i * 2 + 1]) / 2) / range;
-      const step = Math.min(31, Math.round(((e.k ? 0.36 : 0.54) + near * 0.3) / 0.7 * 31));
-      g.strokeStyle = ALPHA[step];
-      g.lineWidth = (e.k ? 0.6 : 0.85) + near * 0.85;
-      g.beginPath();
-      g.moveTo(xs[i * 2], ys[i * 2]);
-      g.lineTo(xs[i * 2 + 1], ys[i * 2 + 1]);
-      g.stroke();
+    for (const i of ord) {
+      const e = E[i];
+      if (e.d + e.l > pen) continue;
+      const a = xs[i * 2], b = xs[i * 2 + 1], c = ys[i * 2], d = ys[i * 2 + 1];
+      if (a === 1e5 || b === 1e5) continue;
+      if ((a < -60 && b < -60) || (a > w + 60 && b > w + 60) || (c < -60 && d < -60) || (c > h + 60 && d > h + 60)) continue;
+      const r = dist / av[i], dim = w < 600 ? 0.88 : 1;
+      g.strokeStyle = AL[cl(Math.round((0.18 + 0.42 * r) * dim / 0.7 * 31), 0, 31)];
+      g.lineWidth = cl(0.5 + 0.9 * r, 0.45, 2);
+      g.beginPath(); g.moveTo(a, c); g.lineTo(b, d); g.stroke();
     }
   }
-
   function frame(now) {
     raf = 0;
-    if (!running) return;
-    if (now - last < 33) { raf = requestAnimationFrame(frame); return; }  // 30 fps
+    if (!run) return;
+    if (now - last < 33) { raf = requestAnimationFrame(frame); return; }
     last = now;
-    const dt = prev ? now - prev : 16;
-    prev = now;
-    if (!scrolled) auto = Math.min(1, auto + dt / 9000);                   // about 9 s
-    const fromScroll = clamp(scrollY / Math.max(1, innerHeight * 0.92), 0, 1);
-    const target = Math.max(auto, scrolled ? fromScroll : 0);
-    p += (Math.max(p, target) - p) * 0.06;                                // no jumps
-    if (p > 0.985 && !idleAt) idleAt = now;
-    paint(now);
+    const dt = prev ? now - prev : 16; prev = now;
+    if (!scrolled) auto = Math.min(1, auto + dt / 13000);
+    const fromScroll = cl(scrollY / Math.max(1, innerHeight * 0.92), 0, 1);
+    p += (Math.max(p, Math.max(auto, scrolled ? fromScroll : 0)) - p) * 0.07;
+    if (p > 0.99 && !idleAt) idleAt = now;
+    const pan = ez(p, 0.5, 1), follow = ez(p, 0, 0.55);
+    const target = follow * GS + ez(p, 0.55, 0.88) * (SP - GS);
+    pen += (target - pen) * (0.16 - 0.1 * bend(pen));
+    const tip = at(pen), keep = ci, ahead = at(pen + 5);
+    ci = keep;
+    const lx = (ahead[0] * 0.7 + tip[0] * 0.3) * (1 - pan) + 2 * pan;
+    const ly = (ahead[1] * 0.7 + tip[1] * 0.3) * (1 - pan) + 2 * pan;
+    let dx = (lx - camX) * 0.18, dy = (ly - camY) * 0.18;
+    const m = Math.hypot(dx, dy);
+    if (m > 3) { dx *= 3 / m; dy *= 3 / m; }
+    camX += dx; camY += dy;
+    yaw = idleAt ? Math.max(0, now - idleAt) * 0.00006 : 0;
+    render(pan);
     raf = requestAnimationFrame(frame);
   }
-  function start() { if (!running && !calm.matches) { running = true; raf = requestAnimationFrame(frame); } }
-  function stop() { running = false; cancelAnimationFrame(raf); raf = 0; }
-  function still() { const save = p; p = 1; paint(performance.now()); p = save; }  // reduced motion
-
+  const go = on => {
+    run = on && !calm.matches;
+    if (run) { if (!raf) raf = requestAnimationFrame(frame); } else { cancelAnimationFrame(raf); raf = 0; }
+  };
+  const still = () => { pen = SP; camX = 2; camY = 2; yaw = 0.35; render(1); yaw = 0; };
   hero.addEventListener('pointermove', e => {
     const r = hero.getBoundingClientRect();
-    tiltY = ((e.clientX - r.left) / r.width * 2 - 1) * 0.7;
-    tiltX = ((e.clientY - r.top) / r.height * 2 - 1) * 0.5;
+    tx = (e.clientX - r.left) / r.width * 1.2 - 0.6;
+    ty = (e.clientY - r.top) / r.height * 0.8 - 0.4;
   }, { passive: true });
-  hero.addEventListener('pointerleave', () => { tiltX = 0; tiltY = 0; });
+  hero.addEventListener('pointerleave', () => { tx = ty = 0; });
   addEventListener('scroll', () => { scrolled = true; }, { passive: true });
-  new IntersectionObserver(e => e[0].isIntersecting ? start() : stop(), { rootMargin: '80px' }).observe(hero);
-  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+  new IntersectionObserver(e => go(e[0].isIntersecting), { rootMargin: '80px' }).observe(hero);
+  document.addEventListener('visibilitychange', () => go(!document.hidden));
   let timer;
   addEventListener('resize', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      resize(); build(w < 600);
-      calm.matches ? still() : paint(performance.now());
-    }, 150);
+    timer = setTimeout(() => { resize(); build(w < 600); calm.matches ? still() : render(ez(p, 0.5, 1)); }, 150);
   });
-  calm.addEventListener('change', () => calm.matches ? (stop(), still()) : start());
+  rgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || rgb;
+  for (let i = 0; i < 32; i++) AL[i] = `rgba(${rgb},${(i / 31 * 0.7).toFixed(2)})`;
 
-  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
-  if (accent) rgb = accent;
-  for (let i = 0; i < 32; i++) ALPHA[i] = `rgba(${rgb},${(i / 31 * 0.7).toFixed(2)})`;
   resize();
   build(w < 600);
   if (calm.matches) still();
