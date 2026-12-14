@@ -81,6 +81,46 @@
     heading.focus();
   });
 
+  // The Home arm is a solid, not a sheet. Each of the 45 pieces gets a filled
+  // body behind its line work, shaded mid to dark from the top left, so the
+  // twist shows the sides of every part instead of a blank edge. Built here so
+  // the page itself stays small, and built once, not on every frame.
+  const armSvg = document.querySelector('.arm-svg');
+  if (armSvg) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const pieces = [...armSvg.querySelectorAll('.arm-piece')];
+    const layer = document.createElementNS(NS, 'g');
+    layer.setAttribute('class', 'arm-bodies');
+    layer.setAttribute('aria-hidden', 'true');
+    for (const piece of pieces) {
+      const isClosed = node => {
+        const tag = node.tagName.toLowerCase();
+        return tag === 'rect' || tag === 'polygon' || tag === 'circle' || tag === 'ellipse' ||
+          (tag === 'path' && /z\s*$/i.test(node.getAttribute('d') || ''));
+      };
+      /* Thickness for this part: a finger link is thin, the forearm is deep. */
+      const wide = piece.getBBox().width || 1;
+      piece.style.setProperty('--tx', Math.min(26, Math.max(6, wide * .35)) / wide);
+      const body = document.createElementNS(NS, 'g');
+      body.setAttribute('class', 'arm-solid');
+      body.style.setProperty('--dx', piece.style.getPropertyValue('--dx'));
+      body.style.setProperty('--dy', piece.style.getPropertyValue('--dy'));
+      body.style.setProperty('--tx', piece.style.getPropertyValue('--tx'));
+      for (const shape of [...piece.children]) {
+        if (!isClosed(shape)) continue;
+        shape.classList.add('arm-face');
+        const copy = shape.cloneNode(false);
+        copy.removeAttribute('class');
+        copy.removeAttribute('style');
+        body.append(copy);
+      }
+      if (body.children.length) layer.append(body);
+    }
+    // The bodies sit outside the twist group, so they keep their thickness when
+    // the line work narrows to nothing at the edge-on point.
+    armSvg.querySelector('.arm-turn')?.prepend(layer);
+  }
+
   // Printing shows every tab, so fetch photos that lazy loading has held back.
   addEventListener('beforeprint', () => {
     document.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
