@@ -133,7 +133,7 @@
     { name: 'Google AI Professional Learning Path - App Building', from: 'Coursera (self-paced study)', date: '2026', covers: 'Building a small working app with AI assistance.' },
     { name: 'Spreadsheets for Beginners Using Google Sheets', from: 'Coursera (self-paced study)', date: '2026', covers: 'Formulas, functions, formatting, sorting, filtering and charts.' },
     { name: 'Basics of Robotics with Siemens', from: 'Coursera (self-paced study)', date: '2026', covers: 'Sensors, actuators, control systems and the basics of industrial automation.' },
-    { name: 'Virtual Work Experience - Certificate of Achievement', from: 'Young Professionals', date: 'October 2021', covers: 'Work experience tasks set by a law firm, done online.' }
+    { name: 'Virtual Work Experience - Certificate of Achievement', from: 'Young Professionals', date: 'October 2021', covers: 'Work experience tasks done online.' }
   ];
   const certSection = document.querySelector('#certificates');
   if (certSection && CERTIFICATES.length) {
@@ -410,4 +410,94 @@
     if(window.matchMedia('(hover:hover)').matches){o.addEventListener('mouseenter',on);o.addEventListener('mouseleave',off);}
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')c(null);});
+})();
+
+/* One section at a time. The tab bar replaces the flat scroll page:
+   each tab shows its own sections and hides the rest. */
+(function () {
+  var TABS = [
+    { id: 'home', label: 'Home', sections: [] },
+    { id: 'trade', label: 'Trade work', sections: ['#trade'] },
+    { id: 'work', label: 'Projects', sections: ['#work'] },
+    { id: 'study', label: 'Education', sections: ['#study', '#certificates'] },
+    { id: 'plant', label: 'Engineering', sections: ['#plant'] },
+    { id: 'hardware', label: 'Hardware', sections: ['#hardware'] },
+    { id: 'about', label: 'About', sections: ['#about', '#method', '#now'] },
+    { id: 'contact', label: 'Contact', sections: ['#contact'] }
+  ];
+  var hero = document.querySelector('.hero');
+  var header = document.querySelector('.site-header');
+  if (!hero || !header) return;
+
+  var trade = document.querySelector('#trade');
+  if (!trade) {
+    trade = document.createElement('section');
+    trade.id = 'trade';
+    trade.className = 'section wrap trade-section';
+    trade.setAttribute('aria-labelledby', 'trade-title');
+    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Hands-on work, done to a finish. I fitted bathrooms, ran and connected pipework, and tiled walls and floors.</p></div>' +
+      '<div class="trade-grid" id="trade-grid">' +
+      '<article class="trade-card"><h3>Bathroom fitting</h3><p>Removing the old suite, first fix for pipework, then fitting the new bath, basin, toilet and shower.</p></article>' +
+      '<article class="trade-card"><h3>Plumbing</h3><p>Connecting and securing fixtures, then checking for leaks and correct flow before anything is closed in.</p></article>' +
+      '<article class="trade-card"><h3>Tiling</h3><p>Walls and floors set out from a datum, cut accurately to reduce waste, and finished with clean joints.</p></article>' +
+      '</div>' +
+      '<p class="trade-note" id="trade-note">Photos of finished jobs go here.</p>';
+    hero.after(trade);
+  }
+
+  var style = document.createElement('style');
+  style.textContent = '.site-header nav{display:none!important}' +
+    '.tabbar{display:flex;flex-wrap:wrap;gap:.4rem;padding:.9rem 4vw;position:sticky;top:0;z-index:40;background:var(--bg,#0f1414);border-bottom:1px solid rgba(255,255,255,.1)}' +
+    '.tabbar button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer}' +
+    '.tabbar button[aria-selected="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}' +
+    '.tabbar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
+    '.trade-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1.2rem}' +
+    '.trade-card{padding:1rem 1.1rem;border:1px solid rgba(255,255,255,.12);border-radius:14px}' +
+    '.trade-card h3{margin:.1rem 0 .4rem;font-size:1rem}' +
+    '.trade-card p{margin:0;font-size:.94rem;line-height:1.5}' +
+    '.trade-note{margin-top:1rem;font-size:.9rem;opacity:.7}';
+  document.head.append(style);
+
+  var bar = document.createElement('div');
+  bar.className = 'tabbar';
+  bar.setAttribute('role', 'tablist');
+  bar.setAttribute('aria-label', 'Sections');
+  var buttons = {};
+  TABS.forEach(function (tab) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = tab.label;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', 'false');
+    b.addEventListener('click', function () { show(tab.id, true); });
+    bar.append(b);
+    buttons[tab.id] = b;
+  });
+  header.after(bar);
+
+  var all = [hero, trade].concat(Array.prototype.slice.call(document.querySelectorAll('#plant, #work, #study, #certificates, #about, #method, #hardware, #now, #contact')));
+
+  function show(id, push) {
+    var tab = TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
+    all.forEach(function (node) {
+      var wanted = node === hero ? tab.id === 'home' : tab.sections.some(function (sel) { return node.matches(sel); });
+      node.style.display = wanted ? '' : 'none';
+    });
+    TABS.forEach(function (t) { buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false'); });
+    if (push) {
+      if (tab.id === 'home') history.replaceState(null, '', location.pathname);
+      else if (location.hash !== '#' + tab.id) history.replaceState(null, '', '#' + tab.id);
+      scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  function fromHash() {
+    var id = location.hash.replace('#', '');
+    if (buttons[id]) return id;
+    var map = { plant: 'plant', work: 'work', study: 'study', certificates: 'study', about: 'about', method: 'about', hardware: 'hardware', now: 'about', contact: 'contact', trade: 'trade' };
+    return map[id] || 'home';
+  }
+
+  window.addEventListener('hashchange', function () { show(fromHash(), false); });
+  show(fromHash(), false);
 })();
