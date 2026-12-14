@@ -59,3 +59,14 @@
   ].join('');
   document.head.append(style);
 })();
+
+/* Trade work wording. The section is built in site.js; this keeps the words owned
+   here, so small copy changes do not need a big file rewrite. */
+addEventListener('DOMContentLoaded', () => {
+  const intro = document.querySelector('#trade .section-heading p:not(.eyebrow)');
+  if (intro) intro.textContent = 'My own work, on top of my employed jobs. I fitted the bathroom, ran and connected the pipework, and tiled the walls and floor.';
+  const fitting = document.querySelector('#trade .trade-card:nth-child(1) p');
+  if (fitting) fitting.textContent = 'Taking out the old suite, setting up the pipework, then fitting the new bath, basin, toilet and shower.';
+  const note = document.querySelector('#trade-note');
+  if (note) note.textContent = 'Photos of finished jobs are on the way.';
+});
