@@ -76,18 +76,18 @@ addEventListener('DOMContentLoaded', () => {
   if (note) note.remove();
 
   const PHOTOS = [
-    ['1jK64V11O8U0IKxBZP4DULlt24LVQRSTS', 'Walk-in shower with a black frame, tiled walls and a wall-hung toilet.'],
-    ['1gOgoWD4L9gBEKTz7yNcIDkAg4YuTjFNa', 'The finished room: shower, toilet, basin unit and tiled floor.'],
-    ['12hi7-gsKAU-fIZOize4QNCB7M33Kmq96', 'Bath, basin and shower screen in the same room.'],
-    ['1K2KFpSFTuPk_rjYy5O_9Kf9s1JKn3fSk', 'Bath and wall-hung toilet, with the tiled niche behind.'],
-    ['1kilbeUXjET2UEUW_jc6psbMHA9zPJ9Uy', 'Shower enclosure and bath, seen from the doorway.'],
-    ['1N7GFFX0UJC7REOXnBcqv5BY8iuW-mpyA', 'Basin unit, lit mirror and towel rail.'],
-    ['1f1sKgDQCy_NwiVAG3f6cpAsaeV0yubKf', 'Tiling in progress: large-format tiles held with props while the adhesive sets.'],
-    ['1eZ9KkwNzbHIadgBWVfQ891smhEdPb825', 'Tiling in progress around the window reveal.'],
-    ['1to-rZ3jjp07qhClTJyuFB0uP1yP1BCiE', 'Basin, mirror and towel rail after tiling.'],
-    ['1FdLwx_XjZSh42EgOdVN-y-Dbv3VPEFFh', 'Shower and bath, with the niche and shower valve in place.'],
-    ['1lxAXbUIKaF5IRSlRiZNLagLKEfSruZVQ', 'Freestanding bath on a patterned tiled floor.'],
-    ['1BB55zSLQxJc13vn4BKOgPoSwJ_qmzzz9', 'Freestanding bath, patterned floor and corner shower.'],
+    ['1jK64V11O8U0IKxBZP4DULlt24LVQRSTS', 'Walk-in shower with a black frame, wall-hung toilet and large-format tiles.'],
+    ['1gOgoWD4L9gBEKTz7yNcIDkAg4YuTjFNa', 'Basin on a wall-hung unit, lit mirror and black towel rail.'],
+    ['12hi7-gsKAU-fIZOize4QNCB7M33Kmq96', 'Tiling in progress: marble-effect tiles set around the window.'],
+    ['1K2KFpSFTuPk_rjYy5O_9Kf9s1JKn3fSk', 'Shower enclosure, wall-hung toilet and basin, on black floor tiles.'],
+    ['1kilbeUXjET2UEUW_jc6psbMHA9zPJ9Uy', 'Bath, black-framed shower enclosure and basin, seen from the door.'],
+    ['1N7GFFX0UJC7REOXnBcqv5BY8iuW-mpyA', 'Basin, lit mirror and bath, with the black towel rail.'],
+    ['1f1sKgDQCy_NwiVAG3f6cpAsaeV0yubKf', 'Bath, wall-hung toilet and lit niche in the tiled wall.'],
+    ['1eZ9KkwNzbHIadgBWVfQ891smhEdPb825', 'Tiling in progress: tiles held with props while the adhesive sets.'],
+    ['1to-rZ3jjp07qhClTJyuFB0uP1yP1BCiE', 'Tiling in progress around the window reveal.'],
+    ['1FdLwx_XjZSh42EgOdVN-y-Dbv3VPEFFh', 'Shower valve, lit niche and shower tray.'],
+    ['1lxAXbUIKaF5IRSlRiZNLagLKEfSruZVQ', 'Corner shower cubicle and toilet in a second bathroom.'],
+    ['1BB55zSLQxJc13vn4BKOgPoSwJ_qmzzz9', 'Freestanding bath on a patterned tiled floor.'],
     ['1-4YoNvZXagB008boIU1JsQfISwddfvhs', 'Garden decking with a timber balustrade.'],
     ['1FgxU3tDGb0uUHVanfCA1zhwsuUgz1GP6', 'Decking with steps and a handrail up to the back door.']
   ];
