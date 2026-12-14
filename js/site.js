@@ -44,6 +44,67 @@
     });
   }
 
+  /* Certificates. Add one object per certificate here and the section appears on the page.
+     Name, awarding body, month and year, and one short line on what it covers.
+     No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
+  const CERTIFICATES = [
+    { name: 'First aid course', from: 'British Red Cross', date: 'November 2026', covers: 'First aid learning: the first response to a casualty, bleeding, burns and choking. A learning record, not a workplace first aid qualification.' },
+    { name: 'Certificate of Completion - Academic Study Techniques 2.1', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Study skills for higher level work: reading, notes, research and written assignments.' },
+    { name: 'Certificate of Completion - Building Confidence and Personal Emotional Resilience 2.2', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Confidence, managing pressure and personal resilience.' },
+    { name: 'Certificate of Completion - British Values 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'British values, the rule of law, individual liberty and mutual respect.' },
+    { name: 'Certificate of Completion - Extremism and Prevent Awareness 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Awareness of extremism and the Prevent duty.' },
+    { name: 'Google AI Professional Learning Path - AI Fundamentals', from: 'Coursera (self-paced study)', date: '2026', covers: 'How AI models work and how to use them well.' },
+    { name: 'Google AI Professional Learning Path - Brainstorming and Planning', from: 'Coursera (self-paced study)', date: '2026', covers: 'Using AI to plan work and generate options.' },
+    { name: 'Google AI Professional Learning Path - Research and Insights', from: 'Coursera (self-paced study)', date: '2026', covers: 'Research with AI and judging the sources it gives.' },
+    { name: 'Google AI Professional Learning Path - Writing and Communicating', from: 'Coursera (self-paced study)', date: '2026', covers: 'Drafting and editing clear written work with AI assistance.' },
+    { name: 'Google AI Professional Learning Path - Content Creation', from: 'Coursera (self-paced study)', date: '2026', covers: 'Making images, text and other content with AI tools.' },
+    { name: 'Google AI Professional Learning Path - Data Analysis', from: 'Coursera (self-paced study)', date: '2026', covers: 'Reading data and drawing conclusions with AI help.' },
+    { name: 'Google AI Professional Learning Path - App Building', from: 'Coursera (self-paced study)', date: '2026', covers: 'Building a small working app with AI assistance.' },
+    { name: 'Spreadsheets for Beginners Using Google Sheets', from: 'Coursera (self-paced study)', date: '2026', covers: 'Formulas, functions, formatting, sorting, filtering and charts.' },
+    { name: 'Basics of Robotics with Siemens', from: 'Coursera (self-paced study)', date: '2026', covers: 'Sensors, actuators, control systems and the basics of industrial automation.' },
+    { name: 'Virtual Work Experience - Certificate of Achievement', from: 'Young Professionals', date: 'October 2021', covers: 'Work experience tasks done online.' }
+  ];
+  const certSection = document.querySelector('#certificates');
+  if (certSection && CERTIFICATES.length) {
+    const list = document.querySelector('#certificate-list');
+    // One record opens larger, the same way a trade photo does.
+    const viewer = document.createElement('dialog');
+    viewer.className = 'viewer cert-viewer';
+    viewer.setAttribute('aria-label', 'Certificate');
+    viewer.innerHTML = '<div class="cert-view"><p class="cert-kicker">Certificate</p><h3></h3><p class="cert-meta"></p><p class="cert-covers"></p></div>' +
+      '<button class="viewer-close" type="button" aria-label="Close the certificate">×</button>';
+    document.body.append(viewer);
+    const openCert = c => {
+      viewer.querySelector('h3').textContent = c.name;
+      viewer.querySelector('.cert-meta').textContent = `${c.from} · ${c.date}`;
+      viewer.querySelector('.cert-covers').textContent = c.covers;
+      viewer.showModal();
+    };
+    viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
+    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+
+    for (const c of CERTIFICATES) {
+      const li = document.createElement('li');
+      const name = document.createElement('h3');
+      const meta = document.createElement('p');
+      const covers = document.createElement('p');
+      name.textContent = c.name;
+      meta.className = 'certificate-meta';
+      meta.textContent = `${c.from} · ${c.date}`;
+      covers.textContent = c.covers;
+      li.append(name, meta, covers);
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `Open ${c.name}`);
+      li.addEventListener('click', () => openCert(c));
+      li.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCert(c); }
+      });
+      list.append(li);
+    }
+    certSection.hidden = false;
+  }
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return; // The inline SVG and all text remain available.
 
@@ -100,43 +161,6 @@
   }, { passive: true });
   addEventListener('pointerleave', () => glow.classList.remove('is-visible'));
 
-  /* Certificates. Add one object per certificate here and the section appears on the page.
-     Name, awarding body, month and year, and one short line on what it covers.
-     No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
-  const CERTIFICATES = [
-    { name: 'First aid course', from: 'British Red Cross', date: 'November 2026', covers: 'First aid learning: the first response to a casualty, bleeding, burns and choking. A learning record, not a workplace first aid qualification.' },
-    { name: 'Certificate of Completion - Academic Study Techniques 2.1', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Study skills for higher level work: reading, notes, research and written assignments.' },
-    { name: 'Certificate of Completion - Building Confidence and Personal Emotional Resilience 2.2', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Confidence, managing pressure and personal resilience.' },
-    { name: 'Certificate of Completion - British Values 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'British values, the rule of law, individual liberty and mutual respect.' },
-    { name: 'Certificate of Completion - Extremism and Prevent Awareness 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Awareness of extremism and the Prevent duty.' },
-    { name: 'Google AI Professional Learning Path - AI Fundamentals', from: 'Coursera (self-paced study)', date: '2026', covers: 'How AI models work and how to use them well.' },
-    { name: 'Google AI Professional Learning Path - Brainstorming and Planning', from: 'Coursera (self-paced study)', date: '2026', covers: 'Using AI to plan work and generate options.' },
-    { name: 'Google AI Professional Learning Path - Research and Insights', from: 'Coursera (self-paced study)', date: '2026', covers: 'Research with AI and judging the sources it gives.' },
-    { name: 'Google AI Professional Learning Path - Writing and Communicating', from: 'Coursera (self-paced study)', date: '2026', covers: 'Drafting and editing clear written work with AI assistance.' },
-    { name: 'Google AI Professional Learning Path - Content Creation', from: 'Coursera (self-paced study)', date: '2026', covers: 'Making images, text and other content with AI tools.' },
-    { name: 'Google AI Professional Learning Path - Data Analysis', from: 'Coursera (self-paced study)', date: '2026', covers: 'Reading data and drawing conclusions with AI help.' },
-    { name: 'Google AI Professional Learning Path - App Building', from: 'Coursera (self-paced study)', date: '2026', covers: 'Building a small working app with AI assistance.' },
-    { name: 'Spreadsheets for Beginners Using Google Sheets', from: 'Coursera (self-paced study)', date: '2026', covers: 'Formulas, functions, formatting, sorting, filtering and charts.' },
-    { name: 'Basics of Robotics with Siemens', from: 'Coursera (self-paced study)', date: '2026', covers: 'Sensors, actuators, control systems and the basics of industrial automation.' },
-    { name: 'Virtual Work Experience - Certificate of Achievement', from: 'Young Professionals', date: 'October 2021', covers: 'Work experience tasks done online.' }
-  ];
-  const certSection = document.querySelector('#certificates');
-  if (certSection && CERTIFICATES.length) {
-    const list = document.querySelector('#certificate-list');
-    for (const c of CERTIFICATES) {
-      const li = document.createElement('li');
-      const name = document.createElement('h3');
-      const meta = document.createElement('p');
-      const covers = document.createElement('p');
-      name.textContent = c.name;
-      meta.className = 'certificate-meta';
-      meta.textContent = `${c.from} · ${c.date}`;
-      covers.textContent = c.covers;
-      li.append(name, meta, covers);
-      list.append(li);
-    }
-    certSection.hidden = false;
-  }
 
   document.documentElement.classList.add('motion-ready');
 
@@ -501,8 +525,10 @@
 
   var bar = document.createElement('div');
   bar.className = 'tabbar';
-  bar.setAttribute('role', 'tablist');
-  bar.setAttribute('aria-label', 'Sections');
+  var list = document.createElement('div');
+  list.className = 'tablist';
+  list.setAttribute('role', 'tablist');
+  list.setAttribute('aria-label', 'Sections');
   var buttons = {};
   TABS.forEach(function (tab) {
     var b = document.createElement('button');
@@ -511,9 +537,15 @@
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', 'false');
     b.addEventListener('click', function () { show(tab.id, true); });
-    bar.append(b);
+    list.append(b);
     buttons[tab.id] = b;
   });
+  // The skills page is a page of its own, so it is a link beside the tabs.
+  var skills = document.createElement('a');
+  skills.className = 'tab-skills';
+  skills.href = 'skills.html';
+  skills.textContent = 'Skills';
+  bar.append(list, skills);
   header.after(bar);
 
   // A short hint, read out with the bar and shown when the bar has focus.
@@ -521,7 +553,7 @@
   hint.className = 'tab-hint';
   hint.id = 'tab-hint';
   hint.textContent = 'Use the left and right arrow keys to move between tabs.';
-  bar.setAttribute('aria-describedby', 'tab-hint');
+  list.setAttribute('aria-describedby', 'tab-hint');
   bar.after(hint);
 
   // Left and right arrows move between tabs, and open the tab they land on.

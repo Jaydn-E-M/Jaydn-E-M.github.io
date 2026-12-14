@@ -529,6 +529,29 @@ body .trade-gallery figcaption{display:none}
 .tab-hint{margin:0;padding:var(--s-8) max(var(--s-16),calc((100% - var(--max)) / 2));color:var(--muted);font-size:var(--f-12);opacity:0;transition:opacity 160ms var(--ease);pointer-events:none}
 .tabbar:focus-within+.tab-hint{opacity:1}
 
+/* Trade work: one heading per job, inside the same photo grid */
+body .trade-gallery .trade-group{grid-column:1/-1;margin:var(--s-24) 0 0;color:var(--muted);font-size:var(--f-12);font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+body .trade-gallery .trade-group:first-child{margin-top:0}
+
+/* Certificates: one record opens larger, the same way a trade photo does */
+.certificate-list li{cursor:pointer}
+.certificate-list li:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.cert-view{max-width:34rem;margin:0;padding:var(--s-32);border-radius:var(--radius);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.cert-kicker{margin:0 0 var(--s-8);color:var(--accent);font-size:var(--f-12);font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.cert-view h3{margin:0 0 var(--s-8);font-size:var(--f-26);line-height:1.15}
+.cert-meta{margin:0 0 var(--s-16);color:var(--muted);font-size:var(--f-14)}
+.cert-covers{margin:0;font-size:var(--f-16);line-height:1.55}
+
+/* Tab bar: the tabs, then a link to the skills page */
+.tablist{display:flex;gap:var(--s-4);flex:none}
+.tab-skills{flex:none;display:inline-flex;align-items:center;min-height:var(--bar);margin-left:auto;padding:0 var(--s-12);color:var(--accent);font-size:var(--f-14);font-weight:700;text-decoration:none;white-space:nowrap}
+.tab-skills:hover{color:var(--ink)}
+.tab-skills:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+/* On a phone the bar scrolls, so keep the skills link in view at the right edge */
+@media (max-width:640px){
+  .tab-skills{position:sticky;right:0;background:rgba(var(--canvas-rgb),.96);box-shadow:-14px 0 14px -10px rgba(12,30,35,.28)}
+}
+
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part{animation:none;transform:none}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
 @media print{.mobile-contact,.tabbar,.tab-hint,.hero-aura,.hero-light,.scroll-progress,.card-more,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
