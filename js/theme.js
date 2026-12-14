@@ -68,7 +68,7 @@
    the words and the pictures are owned here, so a copy change is a small edit. */
 addEventListener('DOMContentLoaded', () => {
   const intro = document.querySelector('#trade .section-heading p:not(.eyebrow)');
-  if (intro) intro.textContent = 'My own work, on top of my employed jobs. I fitted the bathroom, ran and connected the pipework, and tiled the walls and floor.';
+  if (intro) intro.textContent = 'My own work, on top of my employed jobs: bathroom refits and garden decking.';
   const fitting = document.querySelector('#trade .trade-card:nth-child(1) p');
   if (fitting) fitting.textContent = 'Taking out the old suite, setting up the pipework, then fitting the new bath, basin, toilet and shower.';
 
@@ -87,9 +87,9 @@ addEventListener('DOMContentLoaded', () => {
     ['1to-rZ3jjp07qhClTJyuFB0uP1yP1BCiE', 'Basin, mirror and towel rail after tiling.'],
     ['1FdLwx_XjZSh42EgOdVN-y-Dbv3VPEFFh', 'Shower and bath, with the niche and shower valve in place.'],
     ['1lxAXbUIKaF5IRSlRiZNLagLKEfSruZVQ', 'Freestanding bath on a patterned tiled floor.'],
-    ['1BB55zSLQxJc13vn4BKOgPoSwJ_qmzzz9', 'Bathroom refit, finished.'],
-    ['1-4YoNvZXagB008boIU1JsQfISwddfvhs', 'Bathroom refit, finished.'],
-    ['1FgxU3tDGb0uUHVanfCA1zhwsuUgz1GP6', 'Bathroom refit, finished.']
+    ['1BB55zSLQxJc13vn4BKOgPoSwJ_qmzzz9', 'Freestanding bath, patterned floor and corner shower.'],
+    ['1-4YoNvZXagB008boIU1JsQfISwddfvhs', 'Garden decking with a timber balustrade.'],
+    ['1FgxU3tDGb0uUHVanfCA1zhwsuUgz1GP6', 'Decking with steps and a handrail up to the back door.']
   ];
 
   const grid = document.querySelector('#trade-grid');
