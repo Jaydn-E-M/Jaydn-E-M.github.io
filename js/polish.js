@@ -40,6 +40,11 @@
     });
   }
 
+  // Printing shows every tab, so fetch photos that lazy loading has held back.
+  addEventListener('beforeprint', () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
+  });
+
   // Trade work: tap a photo to open it large, then use arrows, swipe or the arrow keys.
   addEventListener('DOMContentLoaded', () => {
     const gallery = document.querySelector('.trade-gallery');

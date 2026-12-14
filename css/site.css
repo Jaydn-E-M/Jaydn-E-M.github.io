@@ -452,3 +452,5 @@ body .trade-gallery figcaption{display:none}
 @media(max-width:720px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .mobile-contact{color:#101d21}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}main>section,.viewer[open]{animation:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}}
 @media print{.mobile-contact,.tabbar,.photo-band,.viewer{display:none!important}.hero-lead{display:block;min-height:0;padding:0}.hero-photo{display:none}}
+/* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
+@media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
