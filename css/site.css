@@ -454,3 +454,4 @@ body .trade-gallery figcaption{display:none}
 @media print{.mobile-contact,.tabbar,.photo-band,.viewer{display:none!important}.hero-lead{display:block;min-height:0;padding:0}.hero-photo{display:none}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
+main>section{scroll-margin-top:calc(var(--bar) + var(--s-16))}

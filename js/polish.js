@@ -9,6 +9,7 @@
 
   // A thin accent line slides under the active tab.
   const bar = document.querySelector('.tabbar');
+  const homeTitle = document.title;
   if (bar) {
     const ink = document.createElement('span');
     ink.className = 'tab-ink';
@@ -21,7 +22,10 @@
       ink.style.width = `${on.offsetWidth}px`;
       ink.style.transform = `translateX(${on.offsetLeft}px)`;
       bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
-      document.documentElement.classList.toggle('on-contact', on.textContent.trim() === 'Contact');
+      const label = on.textContent.trim();
+      document.documentElement.classList.toggle('on-contact', label === 'Contact');
+      // Each tab already has its own address (/#trade and so on); give it its own title too.
+      document.title = label === 'Home' ? homeTitle : `${label} | Jaydn Elliott-McCarthy`;
     };
     new MutationObserver(place).observe(bar, { subtree: true, attributeFilter: ['aria-selected'] });
     addEventListener('resize', place);
