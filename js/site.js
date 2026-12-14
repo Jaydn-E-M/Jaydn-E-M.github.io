@@ -100,21 +100,6 @@
   }, { passive: true });
   addEventListener('pointerleave', () => glow.classList.remove('is-visible'));
 
-  const revealTargets = [...document.querySelectorAll('.section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow)')];
-  revealTargets.forEach((node, index) => {
-    node.dataset.reveal = '';
-    node.style.setProperty('--delay', `${(index % 3) * 90}ms`);
-  });
-  const revealObserver = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('in-view');
-        revealObserver.unobserve(entry.target);
-      }
-    }
-  }, { rootMargin: '0px 0px -5% 0px' });
-  revealTargets.forEach(node => revealObserver.observe(node));
-
   /* Certificates. Add one object per certificate here and the section appears on the page.
      Name, awarding body, month and year, and one short line on what it covers.
      No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
@@ -154,6 +139,23 @@
   }
 
   document.documentElement.classList.add('motion-ready');
+
+  // Each section's content fades up as it appears. A section that the tab bar
+  // has hidden is not on screen, so its content waits for its own tab.
+  const revealTargets = [...document.querySelectorAll('.section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow), .case-study, .feature-card, .trade-card, .method-grid article, .certificate-list li, .hardware-links a, .offers')];
+  revealTargets.forEach((node, index) => {
+    node.dataset.reveal = '';
+    node.style.setProperty('--delay', `${(index % 3) * 90}ms`);
+  });
+  const revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: '0px 0px -5% 0px' });
+  revealTargets.forEach(node => revealObserver.observe(node));
 
   const visibility = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -477,18 +479,67 @@
 
   var all = [hero, trade].concat(Array.prototype.slice.call(document.querySelectorAll('#plant, #work, #study, #certificates, #about, #method, #hardware, #now, #contact')));
 
+  /* A tab change fades the old section out, then fades the new one in. The two
+     steps run in turn, never together, so only one section is ever on screen.
+     120 ms out + 170 ms in = 290 ms. Reduced motion skips the fade. */
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var OUT = 120;
+  var IN = 170;
+  var live = [];      // the sections in the page flow right now
+  var target = null;  // the tab the visitor last chose
+  var run = 0;        // guards a fade that a newer choice has replaced
+  var timer = 0;
+
+  function nodesFor(tab) {
+    return all.filter(function (node) {
+      return node === hero ? tab.id === 'home' : tab.sections.some(function (sel) { return node.matches(sel); });
+    });
+  }
+
+  // Exactly these nodes are in the flow; every other section is display:none.
+  function settle(nodes) {
+    all.forEach(function (node) {
+      var on = nodes.indexOf(node) !== -1;
+      node.classList.remove('tab-out', 'tab-in');
+      node.style.display = on ? '' : 'none';
+    });
+    live = nodes;
+  }
+
   function show(id, push) {
     var tab = TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
-    all.forEach(function (node) {
-      var wanted = node === hero ? tab.id === 'home' : tab.sections.some(function (sel) { return node.matches(sel); });
-      node.style.display = wanted ? '' : 'none';
-    });
+    var next = nodesFor(tab);
     TABS.forEach(function (t) { buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false'); });
     if (push) {
       if (tab.id === 'home') history.replaceState(null, '', location.pathname);
       else if (location.hash !== '#' + tab.id) history.replaceState(null, '', '#' + tab.id);
       scrollTo({ top: 0, behavior: 'auto' });
     }
+    if (target === tab.id) return;
+    target = tab.id;
+    var me = ++run;
+    clearTimeout(timer);
+
+    var onScreen = live.filter(function (node) { return node.style.display !== 'none'; });
+    var same = onScreen.length === next.length && next.every(function (node) { return onScreen.indexOf(node) !== -1; });
+
+    if (calm.matches || !onScreen.length || same) {
+      settle(next);
+      if (!calm.matches && onScreen.length) next.forEach(function (node) { node.classList.add('tab-in'); });
+      return;
+    }
+
+    // The old tab fades out first. A newer click clears this timer and starts
+    // again from a known list, so nothing is left half faded or stuck hidden.
+    onScreen.forEach(function (node) { node.classList.remove('tab-in'); node.classList.add('tab-out'); });
+    timer = setTimeout(function () {
+      if (me !== run) return;
+      settle(next);
+      next.forEach(function (node) { node.classList.add('tab-in'); });
+      timer = setTimeout(function () {
+        if (me === run) next.forEach(function (node) { node.classList.remove('tab-in'); });
+      }, IN);
+    }, OUT);
   }
 
   function fromHash() {
@@ -499,5 +550,11 @@
   }
 
   window.addEventListener('hashchange', function () { show(fromHash(), false); });
+  calm.addEventListener('change', function () {
+    if (!calm.matches) return;
+    clearTimeout(timer);
+    run++;
+    settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]));
+  });
   show(fromHash(), false);
 })();
