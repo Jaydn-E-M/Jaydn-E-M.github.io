@@ -573,8 +573,9 @@
     var next = nodesFor(tab);
     TABS.forEach(function (t) { buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false'); });
     if (push) {
-      if (tab.id === 'home') history.replaceState(null, '', location.pathname);
-      else if (location.hash !== '#' + tab.id) history.replaceState(null, '', '#' + tab.id);
+      // A new history entry per tab, so Back and Forward move between tabs.
+      var url = tab.id === 'home' ? location.pathname + location.search : '#' + tab.id;
+      if (fromHash() !== tab.id || (tab.id === 'home' && location.hash)) history.pushState(null, '', url);
       scrollTo({ top: 0, behavior: 'auto' });
     }
     if (target === tab.id) return;
@@ -612,6 +613,7 @@
   }
 
   window.addEventListener('hashchange', function () { show(fromHash(), false); });
+  window.addEventListener('popstate', function () { show(fromHash(), false); });
   calm.addEventListener('change', function () {
     if (!calm.matches) return;
     clearTimeout(timer);
