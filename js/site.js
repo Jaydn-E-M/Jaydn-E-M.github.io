@@ -516,6 +516,29 @@
   });
   header.after(bar);
 
+  // A short hint, read out with the bar and shown when the bar has focus.
+  var hint = document.createElement('p');
+  hint.className = 'tab-hint';
+  hint.id = 'tab-hint';
+  hint.textContent = 'Use the left and right arrow keys to move between tabs.';
+  bar.setAttribute('aria-describedby', 'tab-hint');
+  bar.after(hint);
+
+  // Left and right arrows move between tabs, and open the tab they land on.
+  bar.addEventListener('keydown', function (event) {
+    var keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+    if (keys.indexOf(event.key) === -1) return;
+    var list = TABS.map(function (t) { return buttons[t.id]; });
+    var at = list.indexOf(document.activeElement);
+    if (at === -1) return;
+    event.preventDefault();
+    var next = event.key === 'Home' ? 0
+      : event.key === 'End' ? list.length - 1
+      : (at + (event.key === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+    list[next].focus();
+    show(TABS[next].id, true);
+  });
+
   var all = [hero, trade].concat(Array.prototype.slice.call(document.querySelectorAll('#plant, #work, #study, #certificates, #about, #method, #hardware, #now, #contact')));
 
   /* A tab change fades the old section out, then fades the new one in. The two
@@ -596,4 +619,148 @@
     settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]));
   });
   show(fromHash(), false);
+})();
+
+/* Small pointer extras: a tilt and a glow on cards, a light on Home, a scroll
+   line, project cards that open in place, and the beam in the Engineering tab.
+   The pointer extras stay off on a touch screen and for reduced motion. */
+(function () {
+  'use strict';
+  var calm = matchMedia('(prefers-reduced-motion: reduce)');
+  var fine = matchMedia('(hover: hover) and (pointer: fine)');
+  var pointerOn = function () { return fine.matches && !calm.matches; };
+
+  // A thin line at the top shows how far down the page the visitor is.
+  var progress = document.querySelector('.scroll-progress span');
+  if (progress) {
+    var queued = false;
+    var drawLine = function () {
+      var max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) * 100 : 0) + '%';
+      queued = false;
+    };
+    addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(drawLine);
+    }, { passive: true });
+    addEventListener('resize', drawLine);
+    drawLine();
+  }
+
+  // Cards lean a little towards the pointer, with a soft glow under it.
+  [].slice.call(document.querySelectorAll('.feature-card, .trade-card')).forEach(function (card) {
+    var frame = 0;
+    card.addEventListener('pointermove', function (event) {
+      if (!pointerOn() || event.pointerType === 'touch') return;
+      var box = card.getBoundingClientRect();
+      var px = (event.clientX - box.left) / box.width;
+      var py = (event.clientY - box.top) / box.height;
+      card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+      card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = 0;
+        card.classList.add('is-tilting');
+        card.style.transform = 'perspective(700px) rotateX(' + ((0.5 - py) * 5).toFixed(2) + 'deg) rotateY(' + ((px - 0.5) * 5).toFixed(2) + 'deg) translateY(-3px)';
+      });
+    });
+    card.addEventListener('pointerleave', function () {
+      if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      card.classList.remove('is-tilting');
+      card.style.transform = '';
+    });
+  });
+
+  // Home: a soft light follows the pointer behind the text and the arm.
+  var hero = document.querySelector('.hero');
+  var light = document.querySelector('.hero-light');
+  if (hero && light) {
+    hero.addEventListener('pointermove', function (event) {
+      if (!pointerOn() || event.pointerType === 'touch') return;
+      var box = hero.getBoundingClientRect();
+      light.style.setProperty('--lx', ((event.clientX - box.left) / box.width * 100).toFixed(1) + '%');
+      light.style.setProperty('--ly', ((event.clientY - box.top) / box.height * 100).toFixed(1) + '%');
+      light.classList.add('is-on');
+    });
+    hero.addEventListener('pointerleave', function () { light.classList.remove('is-on'); });
+  }
+
+  // Project cards open in place. One is open at a time.
+  var moreButtons = [].slice.call(document.querySelectorAll('.card-more'));
+  var shut = function (button) {
+    button.setAttribute('aria-expanded', 'false');
+    button.textContent = 'Read more';
+    var panel = document.getElementById(button.getAttribute('aria-controls'));
+    if (panel) panel.setAttribute('aria-hidden', 'true');
+    var card = button.closest('.feature-card');
+    if (card) card.classList.remove('is-open');
+  };
+  moreButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      var open = button.getAttribute('aria-expanded') === 'true';
+      moreButtons.forEach(function (other) { if (other !== button) shut(other); });
+      if (open) { shut(button); return; }
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = 'Show less';
+      var panel = document.getElementById(button.getAttribute('aria-controls'));
+      if (panel) panel.setAttribute('aria-hidden', 'false');
+      var card = button.closest('.feature-card');
+      if (card) card.classList.add('is-open');
+    });
+  });
+
+  // Engineering: a simply supported beam with one point load.
+  var beam = document.querySelector('#beam');
+  if (beam) {
+    var svg = beam.querySelector('.beam-svg');
+    var load = beam.querySelector('#beam-load');
+    var loadRange = beam.querySelector('#beam-load-range');
+    var spanRange = beam.querySelector('#beam-span-range');
+    var loadOut = beam.querySelector('#beam-load-out');
+    var spanOut = beam.querySelector('#beam-span-out');
+    var raOut = beam.querySelector('#beam-ra');
+    var rbOut = beam.querySelector('#beam-rb');
+    var mOut = beam.querySelector('#beam-m');
+    var A = 30, B = 330;
+    var at = 0.5;
+
+    var draw = function () {
+      var P = Number(loadRange.value);
+      var L = Number(spanRange.value);
+      var a = at * L;
+      var b = L - a;
+      load.setAttribute('transform', 'translate(' + (A + at * (B - A)).toFixed(1) + ' 0)');
+      loadOut.textContent = P.toFixed(0) + ' kN';
+      spanOut.textContent = L.toFixed(1) + ' m';
+      raOut.textContent = (P * b / L).toFixed(1) + ' kN';
+      rbOut.textContent = (P * a / L).toFixed(1) + ' kN';
+      mOut.textContent = (P * a * b / L).toFixed(1) + ' kNm';
+      load.setAttribute('aria-valuenow', String(Math.round(at * 100)));
+      load.setAttribute('aria-valuetext', 'Load ' + a.toFixed(1) + ' metres from A');
+    };
+    var fromPointer = function (event) {
+      var box = svg.getBoundingClientRect();
+      var x = (event.clientX - box.left) * (360 / box.width);
+      at = Math.min(1, Math.max(0, (x - A) / (B - A)));
+      draw();
+    };
+    var dragging = false;
+    load.addEventListener('pointerdown', function (event) {
+      dragging = true;
+      load.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+    load.addEventListener('pointermove', function (event) { if (dragging) fromPointer(event); });
+    load.addEventListener('pointerup', function () { dragging = false; });
+    load.addEventListener('pointercancel', function () { dragging = false; });
+    load.addEventListener('keydown', function (event) {
+      var step = event.shiftKey ? 0.1 : 0.02;
+      if (event.key === 'ArrowLeft') { at = Math.max(0, at - step); draw(); event.preventDefault(); }
+      if (event.key === 'ArrowRight') { at = Math.min(1, at + step); draw(); event.preventDefault(); }
+    });
+    loadRange.addEventListener('input', draw);
+    spanRange.addEventListener('input', draw);
+    draw();
+  }
 })();

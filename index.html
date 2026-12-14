@@ -24,14 +24,15 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
-  <link rel="stylesheet" href="css/site.css?v=32">
-  <script src="js/theme.js?v=32" defer></script>
-  <script src="js/site.js?v=32" defer></script>
-  <script src="js/polish.js?v=32" defer></script>
+  <link rel="stylesheet" href="css/site.css?v=33">
+  <script src="js/theme.js?v=33" defer></script>
+  <script src="js/site.js?v=33" defer></script>
+  <script src="js/polish.js?v=33" defer></script>
   <link rel="preconnect" href="https://lh3.googleusercontent.com">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Jaydn Elliott-McCarthy","url":"https://jaydn-e-m.github.io/","email":"mailto:jaydnelliottmccarthy@gmail.com","homeLocation":{"@type":"Place","name":"Southampton"},"sameAs":["https://github.com/Jaydn-E-M"]}</script>
 </head>
 <body id="top">
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="wrap header-inner">
@@ -44,6 +45,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-aura" aria-hidden="true"></div>
+      <div class="hero-light" aria-hidden="true"></div>
       <div class="hero-lead">
         <h1 id="hero-title">I’m Jaydn Elliott‑McCarthy, an engineering student in Southampton, looking for work while I study.</h1>
         <figure class="arm-figure">
@@ -127,6 +129,34 @@
           <article class="plant-step" data-step="5"><span>06 / Residue</span><h3>Ash out</h3><p>The balance gives <b>21,000 tonnes a year</b> of bottom ash, from the assumed input and a sourced 21% fraction (carbon.py). Disposal needs a plan.</p></article>
         </div>
       </div>
+      <div class="beam" id="beam">
+        <div class="beam-head"><p class="eyebrow">Try a calculation</p><h3>A beam with one load</h3></div>
+        <svg class="beam-svg" viewBox="0 0 360 150" role="img" aria-labelledby="beam-title beam-desc">
+          <title id="beam-title">A simply supported beam with one point load</title>
+          <desc id="beam-desc">A beam on two supports, A and B, with a load that can be dragged along it. The two reactions and the largest bending moment change with the load and its position.</desc>
+          <line class="beam-line" x1="30" y1="96" x2="330" y2="96"/>
+          <path class="beam-support" d="M30 96 l-11 17 h22 z"/>
+          <path class="beam-support" d="M330 96 l-11 17 h22 z"/>
+          <g class="beam-load" id="beam-load" tabindex="0" role="slider" aria-label="Load position along the beam" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Load at the middle">
+            <rect x="-18" y="14" width="36" height="84" fill="none" pointer-events="all"/>
+            <line x1="0" y1="30" x2="0" y2="92"/>
+            <path d="M-7 38 L0 28 L7 38"/>
+            <text x="0" y="20">P</text>
+          </g>
+          <text class="beam-label" x="30" y="134">A</text>
+          <text class="beam-label" x="330" y="134">B</text>
+        </svg>
+        <label class="beam-control" for="beam-load-range">Load <output id="beam-load-out" for="beam-load-range">10 kN</output></label>
+        <input id="beam-load-range" type="range" min="1" max="20" step="1" value="10">
+        <label class="beam-control" for="beam-span-range">Span <output id="beam-span-out" for="beam-span-range">4.0 m</output></label>
+        <input id="beam-span-range" type="range" min="2" max="8" step="0.5" value="4">
+        <dl class="beam-out">
+          <div><dt>Reaction at A</dt><dd id="beam-ra">5.0 kN</dd></div>
+          <div><dt>Reaction at B</dt><dd id="beam-rb">5.0 kN</dd></div>
+          <div><dt>Largest bending moment</dt><dd id="beam-m">10.0 kNm</dd></div>
+        </dl>
+        <p class="beam-note">A simply supported beam with one point load. Reaction at A is P times b over L, at B is P times a over L, and the bending moment under the load is P times a times b over L. A study calculation, not a measured test.</p>
+      </div>
       <p class="model-caveat">This is a study of a full-size grate plant. Nothing has been built.</p>
     </div></section>
 
@@ -158,9 +188,9 @@
       <div id="lesson-demo"></div>
       <p class="eyebrow">More selected work</p>
       <div class="featured-grid">
-        <article class="feature-card"><div class="feature-head"><span class="feature-number">01</span><span class="status">Design study</span></div><h3>Prosthetic arm</h3><ul class="case-summary"><li>A hand and arm design with power, control and a bench-test plan.</li><li>I drew the CAD, chose the servos and nitinol, wrote the control code and the build pack.</li><li>The design is not buildable yet: simultaneous servo stall current exceeds the planned supply.</li><li>Two part sets checked for fit; no part printed or measured (CAD, not published).</li></ul><p class="case-fail">What failed: no part has been printed or measured, so every fit number is still a CAD number.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran fit checks on the hand and rig parts.</p><p>Checks: two part sets, with no count for the full arm.</p><p>Output: the CAD files, not published.</p></div><p class="project-next">Next: resolve the supply and cut-off, then test one bench rig.</p></article>
-        <article class="feature-card"><div class="feature-head"><span class="feature-number">02</span><span class="status">Simulation</span></div><h3>Volumetric haze</h3><ul class="case-summary"><li>A design study for an image floating in a thin sheet of mist.</li><li>I wrote the optics and mist simulations and tested hand tracking on a synthetic clip.</li><li>The optics work in simulation; nothing has been measured in real mist.</li><li>One synthetic clip tracked; no mist sheet or projector built (tracking notes, not published).</li></ul><p class="case-fail">What failed: real droplet size, airflow and image sharpness were never measured, so the picture size is untested.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran the tracker on the synthetic clip.</p><p>Checks: one clip, with no physical test.</p><p>Output: the tracking notes, not published.</p></div><p class="project-next">Next: repeat the webcam check in good light, then measure a small mist sheet.</p></article>
-        <article class="feature-card"><div class="feature-head"><span class="feature-number">03</span><span class="status">Research</span></div><h3>Container pilot</h3><ul class="case-summary"><li>A study of a 3,000 tonne-a-year pilot plant in shipping containers.</li><li>I ran the plant model at pilot scale and drew a 3D layout of exhaust, ash and permits.</li><li>At 9.4 tonnes a running day the pilot is far below the smallest grate unit of 46 tonnes a day.</li><li>9.4 tonnes a day against a 46 tonne a day minimum (carbon.py, pilot case).</li></ul><p class="case-fail">What failed: the about 0.17 MW turbine is below the smallest sourced unit, so no turbine is proven for this layout.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran the plant model at pilot scale.</p><p>Checks: the same balance, with no separate count.</p><p>Output: the container study, not published.</p></div><p class="project-next">Next: find a sourced chamber loading to size the two-chamber unit.</p></article>
+        <article class="feature-card"><div class="feature-head"><span class="feature-number">01</span><span class="status">Design study</span></div><h3>Prosthetic arm</h3><ul class="case-summary"><li>A hand and arm design with power, control and a bench-test plan.</li><li>I drew the CAD, chose the servos and nitinol, wrote the control code and the build pack.</li><li>The design is not buildable yet: simultaneous servo stall current exceeds the planned supply.</li><li>Two part sets checked for fit; no part printed or measured (CAD, not published).</li></ul><p class="case-fail">What failed: no part has been printed or measured, so every fit number is still a CAD number.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran fit checks on the hand and rig parts.</p><p>Checks: two part sets, with no count for the full arm.</p><p>Output: the CAD files, not published.</p></div><p class="project-next">Next: resolve the supply and cut-off, then test one bench rig.</p><button class="card-more" type="button" aria-expanded="false" aria-controls="more-arm">Read more</button><div class="card-extra" id="more-arm" aria-hidden="true"><div><p>The study covers the hand, the wrist and the forearm shell. The control code sets each finger in turn, and the bench test plan lists what to measure before any part is printed. The next step is the power supply: the servos together draw more current than the planned supply can give, so the hand cannot close all at once yet.</p></div></div></article>
+        <article class="feature-card"><div class="feature-head"><span class="feature-number">02</span><span class="status">Simulation</span></div><h3>Volumetric haze</h3><ul class="case-summary"><li>A design study for an image floating in a thin sheet of mist.</li><li>I wrote the optics and mist simulations and tested hand tracking on a synthetic clip.</li><li>The optics work in simulation; nothing has been measured in real mist.</li><li>One synthetic clip tracked; no mist sheet or projector built (tracking notes, not published).</li></ul><p class="case-fail">What failed: real droplet size, airflow and image sharpness were never measured, so the picture size is untested.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran the tracker on the synthetic clip.</p><p>Checks: one clip, with no physical test.</p><p>Output: the tracking notes, not published.</p></div><p class="project-next">Next: repeat the webcam check in good light, then measure a small mist sheet.</p><button class="card-more" type="button" aria-expanded="false" aria-controls="more-haze">Read more</button><div class="card-extra" id="more-haze" aria-hidden="true"><div><p>The study works out the light path from a projector to a thin sheet of mist, and the tracking test used a synthetic clip because no mist sheet exists yet. The next step is to measure a small sheet in good light, then compare the picture size with the calculation.</p></div></div></article>
+        <article class="feature-card"><div class="feature-head"><span class="feature-number">03</span><span class="status">Research</span></div><h3>Container pilot</h3><ul class="case-summary"><li>A study of a 3,000 tonne-a-year pilot plant in shipping containers.</li><li>I ran the plant model at pilot scale and drew a 3D layout of exhaust, ash and permits.</li><li>At 9.4 tonnes a running day the pilot is far below the smallest grate unit of 46 tonnes a day.</li><li>9.4 tonnes a day against a 46 tonne a day minimum (carbon.py, pilot case).</li></ul><p class="case-fail">What failed: the about 0.17 MW turbine is below the smallest sourced unit, so no turbine is proven for this layout.</p><div class="case-proof"><b>How this was checked</b><p>These are my own checks: I ran the plant model at pilot scale.</p><p>Checks: the same balance, with no separate count.</p><p>Output: the container study, not published.</p></div><p class="project-next">Next: find a sourced chamber loading to size the two-chamber unit.</p><button class="card-more" type="button" aria-expanded="false" aria-controls="more-pilot">Read more</button><div class="card-extra" id="more-pilot" aria-hidden="true"><div><p>The pilot study runs the same plant model at 3,000 tonnes a year and lays out the exhaust, ash and permit space inside shipping containers. At 9.4 tonnes a running day it is far below the smallest sourced grate unit of 46 tonnes a day, so the layout is a study of space, not a proven plant.</p></div></div></article>
       </div>
 
       <div class="archive-heading"><div><p class="eyebrow">More of my work</p><h3>Built, tested and still in progress</h3></div><p>Open a project to read the problem, my work, tools and lesson. The source for my other projects stays private.</p></div>

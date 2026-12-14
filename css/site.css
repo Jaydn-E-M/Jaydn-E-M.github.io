@@ -480,8 +480,57 @@ body .trade-gallery figcaption{display:none}
   .viewer-prev,.viewer-next{top:auto;bottom:var(--s-24);translate:none}
 }
 @media(max-width:720px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .mobile-contact{color:#101d21}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part{animation:none;transform:none}}
-@media print{.mobile-contact,.tabbar,.hero-aura,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
+/* Scroll progress: a thin accent line at the very top of the page */
+.scroll-progress{position:fixed;inset:0 0 auto;height:2px;z-index:60;pointer-events:none}
+.scroll-progress span{display:block;height:100%;width:0;background:var(--accent)}
+
+/* Home: a soft light that follows the pointer, behind the text and the arm */
+.hero-light{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 300ms var(--ease);background:radial-gradient(16rem 16rem at var(--lx,50%) var(--ly,40%),rgba(var(--accent-rgb),.13),rgba(var(--accent-rgb),0) 70%)}
+.hero-light.is-on{opacity:1}
+
+/* Cards: a small tilt and a soft glow that follow the pointer. Touch keeps still. */
+@media(hover:hover) and (pointer:fine){
+  .feature-card,.trade-card{position:relative;transition:transform 180ms var(--ease),box-shadow 220ms var(--ease)}
+  .feature-card.is-tilting,.trade-card.is-tilting{transition:transform 70ms linear,box-shadow 220ms var(--ease)}
+  .feature-card::after,.trade-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 220ms var(--ease);background:radial-gradient(11rem 11rem at var(--gx,50%) var(--gy,50%),rgba(var(--accent-rgb),.15),rgba(var(--accent-rgb),0) 70%)}
+  .feature-card:hover::after,.trade-card:hover::after{opacity:1}
+}
+
+/* Project cards: open in place, with a smooth height change */
+.card-more{align-self:flex-start;margin-top:var(--s-16);min-height:44px;padding:var(--s-8) var(--s-16);border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:var(--f-12);font-weight:800;letter-spacing:.08em;text-transform:uppercase;transition:border-color var(--fast),color var(--fast)}
+.card-more:hover{border-color:var(--accent);color:var(--accent)}
+.card-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card-extra{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 280ms var(--ease),opacity 220ms var(--ease)}
+.card-extra>div{overflow:hidden}
+.card-extra p{margin:0;padding-top:var(--s-12);color:var(--muted);font-size:var(--f-14);line-height:1.6}
+.feature-card.is-open .card-extra{grid-template-rows:1fr;opacity:1}
+
+/* Engineering: a beam the visitor can drag, with the numbers shown */
+.beam{max-width:36rem;margin-top:var(--s-48);padding:var(--s-24);border:1px solid #496065;border-radius:var(--radius);background:rgba(9,22,25,.55)}
+.beam-head h3{margin:0 0 var(--s-8);font-size:var(--f-20);color:#f4f6f2}
+.beam-svg{display:block;width:100%;height:auto;color:#c4d1ce;overflow:visible;touch-action:pan-y}
+.beam-line{stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.beam-support{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round}
+.beam-load{cursor:grab;color:#f2b294}
+.beam-load:active{cursor:grabbing}
+.beam-load line,.beam-load path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.beam-load text{fill:currentColor;font:700 12px Arial,Helvetica,sans-serif;text-anchor:middle}
+.beam-load:focus-visible{outline:2px solid #f2b294;outline-offset:4px}
+.beam-label{fill:#c4d1ce;font:700 12px Arial,Helvetica,sans-serif;text-anchor:middle}
+.beam-control{display:flex;justify-content:space-between;gap:var(--s-12);margin-top:var(--s-16);color:#c4d1ce;font-size:var(--f-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.beam-control output{color:#f2b294;font-size:var(--f-14);font-weight:800;letter-spacing:0;text-transform:none}
+.beam input[type=range]{width:100%;margin:var(--s-8) 0 0;accent-color:#e6a082}
+.beam-out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-16);margin:var(--s-24) 0 0;padding-top:var(--s-16);border-top:1px solid #496065}
+.beam-out dt{color:#c4d1ce;font-size:var(--f-12)}
+.beam-out dd{margin:var(--s-4) 0 0;color:#f4f6f2;font-size:var(--f-20);font-weight:800;font-variant-numeric:tabular-nums}
+.beam-note{margin:var(--s-16) 0 0;color:#c4d1ce;font-size:var(--f-12);line-height:1.5}
+
+/* Tab bar: a short hint, shown when the bar has keyboard focus */
+.tab-hint{margin:0;padding:var(--s-8) max(var(--s-16),calc((100% - var(--max)) / 2));color:var(--muted);font-size:var(--f-12);opacity:0;transition:opacity 160ms var(--ease);pointer-events:none}
+.tabbar:focus-within+.tab-hint{opacity:1}
+
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part{animation:none;transform:none}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
+@media print{.mobile-contact,.tabbar,.tab-hint,.hero-aura,.hero-light,.scroll-progress,.card-more,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
 main>section{scroll-margin-top:calc(var(--bar) + var(--s-16))}
