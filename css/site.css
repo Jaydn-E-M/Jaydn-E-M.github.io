@@ -396,7 +396,7 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
    A turntable turns the arm a quarter turn, the parts come apart at the horizontal,
    then it turns back and they make one piece again. One loop, 22 seconds. */
 .arm-figure{grid-column:2;margin:0;justify-self:end;width:min(100%,23rem);display:grid;gap:var(--s-12)}
-.arm-svg{width:100%;height:auto;color:var(--ink);overflow:visible}
+.arm-svg{width:100%;height:auto;color:var(--ink);overflow:visible;perspective:1500px}
 .arm-caption{margin:0;min-height:3.4em;color:var(--muted);font-size:var(--f-12);line-height:1.5}
 .arm-caption b{color:var(--ink)}
 .arm-static{color:var(--muted)}
@@ -404,7 +404,8 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .arm-static .arc{stroke-width:.7;stroke-dasharray:3 7;opacity:.7}
 .arm-static .cl{stroke-width:.6;stroke-dasharray:9 3 2 3;opacity:.38}
 .arm-static .h{stroke-width:.55;opacity:.75}
-.arm-turn{transform-box:view-box;transform-origin:128px 300px;animation:arm-turn 22s linear infinite;will-change:transform}
+.arm-turn{transform-box:view-box;transform-origin:128px 300px;animation:arm-turn 22s linear infinite;transform-style:preserve-3d;will-change:transform}
+.arm-twist{transform-box:view-box;transform-origin:128px 300px;animation:arm-twist 22s linear infinite;transform-style:preserve-3d}
 .arm-part{pointer-events:all;cursor:pointer}
 .arm-piece{transform-box:fill-box;transform-origin:center;animation:arm-pieces 22s linear infinite}
 .arm-leaders{color:var(--muted);opacity:0;pointer-events:none;animation:arm-leaders 22s linear infinite}
@@ -418,20 +419,28 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .arm-part:focus{outline:none}
 .arm-part:focus :is(rect,circle,ellipse,path){stroke-width:1.9}
 @keyframes arm-turn{
-  0%,7%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
-  21%{transform:rotate(91.4deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  24%,80%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
-  93%{transform:rotate(-1.2deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  96%,100%{transform:rotate(0deg)}
+  0%,6%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
+  23%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
+  36.5%{transform:rotate(91.4deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  38%,76%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
+  86.5%{transform:rotate(-1.2deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  88%,100%{transform:rotate(0deg)}
+}
+/* The arm spins round on its own length, then finishes the turn as it comes down. */
+@keyframes arm-twist{
+  0%,6%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
+  19.5%{transform:rotateY(183deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
+  21%,23%{transform:rotateY(180deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
+  36%,100%{transform:rotateY(360deg)}
 }
 @keyframes arm-leaders{
-  0%,34%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  46%,64%{opacity:.55}
+  0%,46%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  52%,66%{opacity:.55}
   74%,100%{opacity:0}
 }
 @keyframes arm-pieces{
-  0%,33%{transform:translate(0,0);animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  50%,60%{transform:translate(var(--dx),var(--dy));animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  0%,44%{transform:translate(0,0);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  52%,62%{transform:translate(var(--dx),var(--dy));animation-timing-function:cubic-bezier(.4,0,.2,1)}
   76%,100%{transform:translate(0,0)}
 }
 
@@ -584,7 +593,7 @@ body .trade-gallery .trade-group:first-child{margin-top:0}
   .tab-skills{position:sticky;right:0;background:rgba(var(--canvas-rgb),.96);box-shadow:-14px 0 14px -10px rgba(12,30,35,.28)}
 }
 
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part,.arm-piece,.arm-turn,.arm-leaders{animation:none;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part,.arm-piece,.arm-turn,.arm-twist,.arm-leaders{animation:none;transform:none}
   .arm-leaders{opacity:0}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
 @media print{.mobile-contact,.tabbar,.tab-hint,.hero-aura,.hero-light,.scroll-progress,.card-more,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
