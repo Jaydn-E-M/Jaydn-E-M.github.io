@@ -11,6 +11,16 @@
   const bar = document.querySelector('.tabbar');
   const homeTitle = document.title;
   if (bar) {
+    // A return visit with no tab in the address opens the tab last viewed.
+    // Kept under "tab" in this browser's localStorage, beside the theme choice.
+    try {
+      const last = localStorage.getItem('tab');
+      if (!location.hash && last && /^[a-z]+$/.test(last) && last !== 'home') {
+        history.replaceState(null, '', `#${last}`);
+        dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+    } catch { /* storage blocked: start on Home */ }
+
     const ink = document.createElement('span');
     ink.className = 'tab-ink';
     ink.setAttribute('aria-hidden', 'true');
@@ -26,6 +36,7 @@
       document.documentElement.classList.toggle('on-contact', label === 'Contact');
       // Each tab already has its own address (/#trade and so on); give it its own title too.
       document.title = label === 'Home' ? homeTitle : `${label} | Jaydn Elliott-McCarthy`;
+      try { localStorage.setItem('tab', location.hash.slice(1) || 'home'); } catch { /* storage blocked */ }
     };
     new MutationObserver(place).observe(bar, { subtree: true, attributeFilter: ['aria-selected'] });
     addEventListener('resize', place);
