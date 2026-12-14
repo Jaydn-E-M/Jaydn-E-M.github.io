@@ -55,18 +55,58 @@
     '.tabbar.tabbar button{color:inherit;background:transparent;padding:.5rem .95rem;font-size:.92rem;border-radius:999px;border:1px solid color-mix(in srgb, currentColor 28%, transparent);cursor:pointer}',
     '.tabbar.tabbar button:hover{background:color-mix(in srgb, currentColor 8%, transparent)}',
     '.tabbar.tabbar button[aria-selected="true"]{background:color-mix(in srgb, currentColor 13%, transparent);border-color:color-mix(in srgb, currentColor 62%, transparent);font-weight:600}',
-    '.tabbar.tabbar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
+    '.tabbar.tabbar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
+    '.trade-gallery{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1.4rem}',
+    '.trade-gallery figure{margin:0;overflow:hidden;border-radius:14px;border:1px solid color-mix(in srgb, currentColor 14%, transparent)}',
+    '.trade-gallery img{display:block;width:100%;height:100%;aspect-ratio:4/5;object-fit:cover}',
+    '.trade-gallery figcaption{padding:.55rem .7rem;font-size:.85rem;opacity:.8}'
   ].join('');
   document.head.append(style);
 })();
 
-/* Trade work wording. The section is built in site.js; this keeps the words owned
-   here, so small copy changes do not need a big file rewrite. */
+/* Trade work wording and photo gallery. The section itself is built in site.js;
+   the words and the pictures are owned here, so a copy change is a small edit. */
 addEventListener('DOMContentLoaded', () => {
   const intro = document.querySelector('#trade .section-heading p:not(.eyebrow)');
   if (intro) intro.textContent = 'My own work, on top of my employed jobs. I fitted the bathroom, ran and connected the pipework, and tiled the walls and floor.';
   const fitting = document.querySelector('#trade .trade-card:nth-child(1) p');
   if (fitting) fitting.textContent = 'Taking out the old suite, setting up the pipework, then fitting the new bath, basin, toilet and shower.';
+
   const note = document.querySelector('#trade-note');
-  if (note) note.textContent = 'Photos of finished jobs are on the way.';
+  if (note) note.remove();
+
+  const PHOTOS = [
+    ['1jK64V11O8U0IKxBZP4DULlt24LVQRSTS', 'Walk-in shower with a black frame, tiled walls and a wall-hung toilet.'],
+    ['1gOgoWD4L9gBEKTz7yNcIDkAg4YuTjFNa', 'The finished room: shower, toilet, basin unit and tiled floor.'],
+    ['12hi7-gsKAU-fIZOize4QNCB7M33Kmq96', 'Bath, basin and shower screen in the same room.'],
+    ['1K2KFpSFTuPk_rjYy5O_9Kf9s1JKn3fSk', 'Bath and wall-hung toilet, with the tiled niche behind.'],
+    ['1kilbeUXjET2UEUW_jc6psbMHA9zPJ9Uy', 'Shower enclosure and bath, seen from the doorway.'],
+    ['1N7GFFX0UJC7REOXnBcqv5BY8iuW-mpyA', 'Basin unit, lit mirror and towel rail.'],
+    ['1f1sKgDQCy_NwiVAG3f6cpAsaeV0yubKf', 'Tiling in progress: large-format tiles held with props while the adhesive sets.'],
+    ['1eZ9KkwNzbHIadgBWVfQ891smhEdPb825', 'Tiling in progress around the window reveal.'],
+    ['1to-rZ3jjp07qhClTJyuFB0uP1yP1BCiE', 'Basin, mirror and towel rail after tiling.'],
+    ['1FdLwx_XjZSh42EgOdVN-y-Dbv3VPEFFh', 'Shower and bath, with the niche and shower valve in place.'],
+    ['1lxAXbUIKaF5IRSlRiZNLagLKEfSruZVQ', 'Freestanding bath on a patterned tiled floor.'],
+    ['1BB55zSLQxJc13vn4BKOgPoSwJ_qmzzz9', 'Bathroom refit, finished.'],
+    ['1-4YoNvZXagB008boIU1JsQfISwddfvhs', 'Bathroom refit, finished.'],
+    ['1FgxU3tDGb0uUHVanfCA1zhwsuUgz1GP6', 'Bathroom refit, finished.']
+  ];
+
+  const grid = document.querySelector('#trade-grid');
+  if (!grid || document.querySelector('.trade-gallery')) return;
+  const gallery = document.createElement('div');
+  gallery.className = 'trade-gallery';
+  for (const [id, alt] of PHOTOS) {
+    const figure = document.createElement('figure');
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = `https://lh3.googleusercontent.com/d/${id}=w1200`;
+    img.alt = alt;
+    const caption = document.createElement('figcaption');
+    caption.textContent = alt;
+    figure.append(img, caption);
+    gallery.append(figure);
+  }
+  grid.after(gallery);
 });
