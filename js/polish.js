@@ -10,6 +10,18 @@
   // A thin accent line slides under the active tab.
   const bar = document.querySelector('.tabbar');
   const homeTitle = document.title;
+  // Link previews cannot see the #tab part of an address, so each tab also has a
+  // share page in /share/ with these same words. Keep the two in step.
+  const ABOUT_TAB = {
+    Home: 'Jaydn Elliott-McCarthy is an engineering student in Southampton, looking for work while he studies.',
+    'Trade work': 'Bathroom refits, plumbing, tiling and garden decking that Jaydn has been paid for, with photos of each job.',
+    Projects: 'A waste-to-energy plant model, the CodeForge Python course and a paper-only trading bot, each with what was checked and what failed.',
+    Education: 'The Access to HE Diploma in Engineering, Level 2 Engineering, certificates and university offers held for 2027 entry.',
+    Engineering: 'A modelled 100,000 tonne-a-year waste-to-energy plant: where the mass and energy go, and what is assumed.',
+    Hardware: 'Hardware notes: a 3D printer in use, and a prosthetic arm, cyberdeck and homelab still on paper.',
+    About: 'How Jaydn works: the tools he uses, how he checks his results and what he is learning next.',
+    Contact: 'Contact Jaydn Elliott-McCarthy by email about work, a placement or an apprenticeship.'
+  };
   if (bar) {
     // A return visit with no tab in the address opens the tab last viewed.
     // Kept under "tab" in this browser's localStorage, beside the theme choice.
@@ -36,6 +48,10 @@
       document.documentElement.classList.toggle('on-contact', label === 'Contact');
       // Each tab already has its own address (/#trade and so on); give it its own title too.
       document.title = label === 'Home' ? homeTitle : `${label} | Jaydn Elliott-McCarthy`;
+      const words = ABOUT_TAB[label] || ABOUT_TAB.Home;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', words);
+      document.querySelector('meta[property="og:description"]')?.setAttribute('content', words);
+      document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
       try { localStorage.setItem('tab', location.hash.slice(1) || 'home'); } catch { /* storage blocked */ }
     };
     new MutationObserver(place).observe(bar, { subtree: true, attributeFilter: ['aria-selected'] });
@@ -54,6 +70,16 @@
       requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'smooth' }));
     });
   }
+
+  // Skip link: move focus to the open tab's heading. Following #main would
+  // change the address and send the visitor back to Home.
+  document.querySelector('.skip-link')?.addEventListener('click', event => {
+    const heading = [...document.querySelectorAll('main h1, main h2')].find(node => node.offsetParent);
+    if (!heading) return;
+    event.preventDefault();
+    heading.tabIndex = -1;
+    heading.focus();
+  });
 
   // Printing shows every tab, so fetch photos that lazy loading has held back.
   addEventListener('beforeprint', () => {

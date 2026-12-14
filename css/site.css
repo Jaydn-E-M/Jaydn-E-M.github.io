@@ -534,3 +534,14 @@ body .trade-gallery figcaption{display:none}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
 main>section{scroll-margin-top:calc(var(--bar) + var(--s-16))}
+
+/* Keyboard: a clear ring on every control, and a skip link that stays put */
+a.skip-link{z-index:60;border-radius:0 0 10px 10px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
+a.skip-link:focus{position:fixed;top:0}
+main [tabindex="-1"]:focus{outline:none}
+a:focus-visible,button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body .tabbar.tabbar button:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
+.viewer button:focus-visible{outline:3px solid #f4f6f2;outline-offset:3px}
+.footer-inner{font-size:.8125rem}
+:root[data-theme=dark] a.skip-link{color:#101d21}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a.skip-link{color:#101d21}}
