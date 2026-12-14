@@ -7,7 +7,7 @@
 
 /* Opening */
 .skills-intro{padding-block:var(--s-64) var(--s-48);border-bottom:1px solid var(--line)}
-.skills-intro h1{max-width:22ch;margin-bottom:var(--s-24);font-size:clamp(2rem,3.8vw,3.25rem)}
+.skills-intro h1{max-width:22ch;margin-bottom:var(--s-24);font-size:clamp(2.1rem,4.6vw,3.75rem)}
 .skills-lead{max-width:54rem;margin:0 0 var(--s-16);font-size:clamp(var(--f-20),2.4vw,var(--f-26));line-height:1.45}
 .skills-note{max-width:40rem;margin:0 0 var(--s-24);color:var(--muted);font-size:var(--f-16)}
 .skills-back{margin:0}
