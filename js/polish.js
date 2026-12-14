@@ -20,7 +20,7 @@
     Engineering: 'A modelled 100,000 tonne-a-year waste-to-energy plant: where the mass and energy go, and what is assumed.',
     Hardware: 'Hardware notes: a 3D printer in use, and a prosthetic arm, cyberdeck and homelab still on paper.',
     About: 'How Jaydn works: the tools he uses, how he checks his results and what he is learning next.',
-    Contact: 'Contact Jaydn Elliott-McCarthy by email about work, a placement or an apprenticeship.'
+    Contact: 'Contact Jaydn Elliott-McCarthy about paid work now, or a placement or an apprenticeship from 2027.'
   };
   if (bar) {
     // A return visit with no tab in the address opens the tab last viewed.

@@ -68,6 +68,9 @@
 .skills-looking-list div:last-child{padding-bottom:0;border-bottom:0}
 .skills-looking-list dt{color:var(--accent);font-size:var(--f-12);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .skills-looking-list dd{margin:var(--s-4) 0 0;font-size:var(--f-16)}
+.skills-looking-body{display:grid;gap:var(--s-16);align-content:start}
+.skills-looking-offer{margin:0;font-size:var(--f-18);line-height:1.55}
+.skills-looking-kinds{margin:0;color:var(--muted);font-size:var(--f-16);line-height:1.55}
 
 /* Contact */
 .skills-contact{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--s-48);padding-block:0 var(--s-96);align-items:start}

@@ -500,14 +500,13 @@
     trade.id = 'trade';
     trade.className = 'section wrap trade-section';
     trade.setAttribute('aria-labelledby', 'trade-title');
-    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing and tiling, finished properly, and garden decking.</p></div>' +
+    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing, tiling and garden decking, finished to a standard I would accept in my own home.</p></div>' +
       '<p class="trade-own">Every photo here is my own work from a paid job. The bathroom jobs included removing the old suite, running the pipework, tiling and fitting the new suite.</p>' +
       '<div class="trade-grid" id="trade-grid">' +
       '<article class="trade-card"><h3>Bathroom fitting</h3><p>I removed the old suite, set up the pipework, then fitted the new bath, basin, toilet and shower.</p></article>' +
       '<article class="trade-card"><h3>Plumbing</h3><p>I connected and secured the fixtures, then checked for leaks and correct flow before anything was closed in.</p></article>' +
       '<article class="trade-card"><h3>Tiling</h3><p>I set out walls and floors from a datum, cut them accurately to reduce waste, and finished with clean joints.</p></article>' +
-      '</div>' +
-      '<p class="trade-note" id="trade-note">Photos of finished jobs go here.</p>';
+      '</div>';
     hero.after(trade);
   }
 
