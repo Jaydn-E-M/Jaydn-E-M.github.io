@@ -45,3 +45,17 @@
     opened = [];
   });
 })();
+
+/* Section tab bar look. The tab logic lives in site.js.
+   Colours follow the theme, so the bar reads the same in light and dark. */
+(() => {
+  const style = document.createElement('style');
+  style.textContent = [
+    '.tabbar.tabbar{background:transparent;padding:.8rem 4vw;border-bottom:1px solid color-mix(in srgb, currentColor 18%, transparent)}',
+    '.tabbar.tabbar button{color:inherit;background:transparent;padding:.5rem .95rem;font-size:.92rem;border-radius:999px;border:1px solid color-mix(in srgb, currentColor 28%, transparent);cursor:pointer}',
+    '.tabbar.tabbar button:hover{background:color-mix(in srgb, currentColor 8%, transparent)}',
+    '.tabbar.tabbar button[aria-selected="true"]{background:color-mix(in srgb, currentColor 13%, transparent);border-color:color-mix(in srgb, currentColor 62%, transparent);font-weight:600}',
+    '.tabbar.tabbar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}'
+  ].join('');
+  document.head.append(style);
+})();
