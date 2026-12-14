@@ -445,24 +445,24 @@
   if (!svg || !caption) return;
   var rest = caption.innerHTML;
   var NOTES = {
-    fingers: 'Four fingers and a thumb. Each finger is drawn in two links, so the hand can curl around an object.',
-    palm: 'The palm plate. It carries the fingers and covers the tendon runs.',
-    wrist: 'The wrist joint. It turns the hand and takes the pull of the tendons.',
+    fingers: 'Four fingers in three parts and a thumb in two, with a pin at each joint so the hand can curl.',
+    palm: 'The palm plate. Screw holes hold it on, and the pad in the middle is where a sensor would sit.',
+    wrist: 'The wrist gimbal. A ring turns the hand and takes the pull of the tendons.',
     forearm: 'The forearm shell. It holds the servo and leaves space for power.',
     servo: 'The servo. It turns electrical power into movement for the wrist and fingers.',
     cable: 'The cable. It carries power and signals from the arm to the hand.',
     tendons: 'The tendons. Thin lines that pull a finger closed when the motor turns.'
   };
-  function say(part) {
+  function say(part, element) {
     var note = NOTES[part];
     if (!note) return;
     var name = document.createElement('b');
-    name.textContent = part.charAt(0).toUpperCase() + part.slice(1);
+    name.textContent = element.getAttribute('aria-label') || part.charAt(0).toUpperCase() + part.slice(1);
     caption.replaceChildren(name, document.createTextNode(' - ' + note));
   }
   function clear() { caption.innerHTML = rest; }
   [].slice.call(svg.querySelectorAll('[data-part]')).forEach(function (part) {
-    var on = function () { say(part.getAttribute('data-part')); };
+    var on = function () { say(part.getAttribute('data-part'), part); };
     part.addEventListener('pointerenter', on);
     part.addEventListener('focus', on);
     part.addEventListener('click', on);
