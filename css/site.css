@@ -420,6 +420,10 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .hero-lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:var(--s-32);min-height:clamp(28rem,64svh,42rem);padding-block:var(--s-48) var(--s-32)}
 .hero h1{margin:0;max-width:24ch;font-size:clamp(1.9rem,3.4vw,3.1rem);line-height:1.1;animation:none}
 .hero-more{padding-block:var(--s-32) var(--s-64);border-top:1px solid var(--line)}
+.hero-statement{display:grid;gap:var(--s-16);align-content:center;justify-items:start}
+.hero-now{margin:0;max-width:38ch;padding-left:var(--s-12);border-left:2px solid var(--accent);color:var(--muted);font-size:var(--f-14);line-height:1.5}
+.hero-now b{color:var(--accent);font-weight:700}
+.trade-own{max-width:46rem;margin:0 0 var(--s-8);color:var(--muted);font-size:var(--f-16);line-height:1.55}
 .hero-intro{max-width:44rem;animation:none}
 .hero-actions{animation:none;gap:var(--s-12) var(--s-24)}
 .proof-strip{animation:none}
