@@ -405,7 +405,10 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .arm-static .cl{stroke-width:.6;stroke-dasharray:9 3 2 3;opacity:.38}
 .arm-static .h{stroke-width:.55;opacity:.75}
 .arm-turn{transform-box:view-box;transform-origin:128px 300px;animation:arm-turn 22s linear infinite;will-change:transform}
-.arm-part{transform-box:fill-box;transform-origin:center;animation:arm-parts 22s linear infinite;pointer-events:all;cursor:pointer}
+.arm-part{pointer-events:all;cursor:pointer}
+.arm-piece{transform-box:fill-box;transform-origin:center;animation:arm-pieces 22s linear infinite}
+.arm-leaders{color:var(--muted);opacity:0;pointer-events:none;animation:arm-leaders 22s linear infinite}
+.arm-leaders line{stroke:currentColor;stroke-width:.6;stroke-dasharray:2 5;fill:none}
 .arm-part :is(rect,circle,ellipse,path,line,polyline,polygon){fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
 .arm-part .pin{stroke-width:.85}
 .arm-part .h{stroke-width:.55;opacity:.8}
@@ -421,10 +424,15 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
   93%{transform:rotate(-1.2deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
   96%,100%{transform:rotate(0deg)}
 }
-@keyframes arm-parts{
-  0%,33%{transform:translate(0,0) rotate(0);animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  50%,61%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  78%,100%{transform:translate(0,0) rotate(0)}
+@keyframes arm-leaders{
+  0%,34%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  46%,64%{opacity:.55}
+  74%,100%{opacity:0}
+}
+@keyframes arm-pieces{
+  0%,33%{transform:translate(0,0);animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  50%,60%{transform:translate(var(--dx),var(--dy));animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  76%,100%{transform:translate(0,0)}
 }
 
 /* Hover: a small lift and a soft shadow, on cards and links only */
@@ -576,7 +584,8 @@ body .trade-gallery .trade-group:first-child{margin-top:0}
   .tab-skills{position:sticky;right:0;background:rgba(var(--canvas-rgb),.96);box-shadow:-14px 0 14px -10px rgba(12,30,35,.28)}
 }
 
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part,.arm-turn{animation:none;transform:none}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part,.arm-piece,.arm-turn,.arm-leaders{animation:none;transform:none}
+  .arm-leaders{opacity:0}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
 @media print{.mobile-contact,.tabbar,.tab-hint,.hero-aura,.hero-light,.scroll-progress,.card-more,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
