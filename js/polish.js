@@ -100,7 +100,7 @@
       };
       /* Thickness for this part: a finger link is thin, the forearm is deep. */
       const wide = piece.getBBox().width || 1;
-      piece.style.setProperty('--tx', Math.min(26, Math.max(6, wide * .35)) / wide);
+      piece.style.setProperty('--tx', Math.min(28, Math.max(9, wide * .45)) / wide);
       const body = document.createElementNS(NS, 'g');
       body.setAttribute('class', 'arm-solid');
       body.style.setProperty('--dx', piece.style.getPropertyValue('--dx'));
