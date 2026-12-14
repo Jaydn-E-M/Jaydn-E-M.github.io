@@ -1,1 +1,413 @@
-PLACEHOLDER
+/* Small, shared animation loop. No network calls, storage or external code.
+   The theme toggle lives in theme.js. */
+(() => {
+  'use strict';
+
+  const form = document.querySelector('#contact-form');
+  if (form) form.hidden = false;
+  form?.addEventListener('submit', event => {
+    if (!form.reportValidity()) return;
+    event.preventDefault();
+    const name = form.elements.name.value.trim();
+    const email = form.elements.email.value.trim();
+    const message = form.elements.message.value.trim();
+    const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+    const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nReply to: ${email}`);
+    window.location.href = `mailto:jaydnelliottmccarthy@gmail.com?subject=${subject}&body=${body}`;
+  });
+
+  const lessonButton = document.querySelector('#lesson-open');
+  if (lessonButton) {
+    lessonButton.hidden = false;
+    let loaded = false;
+    lessonButton.addEventListener('click', async () => {
+      const mount = document.querySelector('#lesson-demo');
+      if (!loaded) {
+        lessonButton.disabled = true;
+        try {
+          const { mountLesson } = await import('./lesson-demo.js');
+          mountLesson(mount);
+          loaded = true;
+          lessonButton.setAttribute('aria-expanded', 'true');
+        } catch {
+          mount.textContent = 'The lesson could not load. Please try again.';
+        }
+        lessonButton.disabled = false;
+      }
+      if (loaded) {
+        mount.querySelector('#lesson-title').focus({ preventScroll: true });
+        mount.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches) return; // The inline SVG and all text remain available.
+
+  const hero = document.querySelector('.hero');
+  const drawing = hero?.querySelector('.hero-drawing');
+  if (hero && drawing) {
+    hero.classList.add('opening-animate');
+    drawing.setAttribute('role', 'button');
+    drawing.setAttribute('aria-label', 'Replay the robot arm opening animation');
+    drawing.tabIndex = 0;
+    drawing.querySelector('p').textContent = 'Select the drawing to replay its movement.';
+    let replayTimer;
+    const replay = () => {
+      clearTimeout(replayTimer);
+      hero.classList.remove('opening-animate');
+      replayTimer = setTimeout(() => hero.classList.add('opening-animate'), 1100);
+    };
+    drawing.addEventListener('click', replay);
+    drawing.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        replay();
+      }
+    });
+  }
+
+  const plantCanvas = document.querySelector('#plant-canvas');
+  const plantStage = document.querySelector('#plant-stage');
+  const plantSection = document.querySelector('#plant');
+  const steps = [...document.querySelectorAll('.plant-step')];
+  const hotspotLayer = document.querySelector('#plant-hotspots');
+  const progressLabel = document.querySelector('#stage-progress');
+  const counters = [...document.querySelectorAll('[data-count]')];
+  let webgl = null;
+  let plantVisible = false;
+  let activeStep = 0;
+  let counterStart = 0;
+  let countersDone = false;
+  let raf = 0;
+  let lastFrame = 0;
+  let pointerX = innerWidth / 2;
+  let pointerY = innerHeight / 2;
+  let movingPointer = false;
+
+  const glow = document.createElement('div');
+  glow.className = 'cursor-glow';
+  glow.setAttribute('aria-hidden', 'true');
+  document.body.append(glow);
+  addEventListener('pointermove', event => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    movingPointer = true;
+    glow.classList.add('is-visible');
+  }, { passive: true });
+  addEventListener('pointerleave', () => glow.classList.remove('is-visible'));
+
+  const revealTargets = [...document.querySelectorAll('.section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow)')];
+  revealTargets.forEach((node, index) => {
+    node.dataset.reveal = '';
+    node.style.setProperty('--delay', `${(index % 3) * 90}ms`);
+  });
+  const revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObserver.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: '0px 0px -5% 0px' });
+  revealTargets.forEach(node => revealObserver.observe(node));
+
+  /* Certificates. Add one object per certificate here and the section appears on the page.
+     Name, awarding body, month and year, and one short line on what it covers.
+     No certificate numbers, student numbers, dates of birth or addresses, and no scans: type it in. */
+  const CERTIFICATES = [
+    { name: 'First aid course', from: 'British Red Cross', date: 'November 2026', covers: 'First aid learning: the first response to a casualty, bleeding, burns and choking. A learning record, not a workplace first aid qualification.' },
+    { name: 'Certificate of Completion - Academic Study Techniques 2.1', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Study skills for higher level work: reading, notes, research and written assignments.' },
+    { name: 'Certificate of Completion - Building Confidence and Personal Emotional Resilience 2.2', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Confidence, managing pressure and personal resilience.' },
+    { name: 'Certificate of Completion - British Values 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'British values, the rule of law, individual liberty and mutual respect.' },
+    { name: 'Certificate of Completion - Extremism and Prevent Awareness 3.0', from: 'East Sussex College Group (CPD enrichment)', date: 'August 2026', covers: 'Awareness of extremism and the Prevent duty.' },
+    { name: 'Google AI Professional Learning Path - AI Fundamentals', from: 'Coursera (self-paced study)', date: '2026', covers: 'How AI models work and how to use them well.' },
+    { name: 'Google AI Professional Learning Path - Brainstorming and Planning', from: 'Coursera (self-paced study)', date: '2026', covers: 'Using AI to plan work and generate options.' },
+    { name: 'Google AI Professional Learning Path - Research and Insights', from: 'Coursera (self-paced study)', date: '2026', covers: 'Research with AI and judging the sources it gives.' },
+    { name: 'Google AI Professional Learning Path - Writing and Communicating', from: 'Coursera (self-paced study)', date: '2026', covers: 'Drafting and editing clear written work with AI assistance.' },
+    { name: 'Google AI Professional Learning Path - Content Creation', from: 'Coursera (self-paced study)', date: '2026', covers: 'Making images, text and other content with AI tools.' },
+    { name: 'Google AI Professional Learning Path - Data Analysis', from: 'Coursera (self-paced study)', date: '2026', covers: 'Reading data and drawing conclusions with AI help.' },
+    { name: 'Google AI Professional Learning Path - App Building', from: 'Coursera (self-paced study)', date: '2026', covers: 'Building a small working app with AI assistance.' },
+    { name: 'Spreadsheets for Beginners Using Google Sheets', from: 'Coursera (self-paced study)', date: '2026', covers: 'Formulas, functions, formatting, sorting, filtering and charts.' },
+    { name: 'Basics of Robotics with Siemens', from: 'Coursera (self-paced study)', date: '2026', covers: 'Sensors, actuators, control systems and the basics of industrial automation.' },
+    { name: 'Virtual Work Experience - Certificate of Achievement', from: 'Young Professionals', date: 'October 2021', covers: 'Work experience tasks set by a law firm, done online.' }
+  ];
+  const certSection = document.querySelector('#certificates');
+  if (certSection && CERTIFICATES.length) {
+    const list = document.querySelector('#certificate-list');
+    for (const c of CERTIFICATES) {
+      const li = document.createElement('li');
+      const name = document.createElement('h3');
+      const meta = document.createElement('p');
+      const covers = document.createElement('p');
+      name.textContent = c.name;
+      meta.className = 'certificate-meta';
+      meta.textContent = `${c.from} · ${c.date}`;
+      covers.textContent = c.covers;
+      li.append(name, meta, covers);
+      list.append(li);
+    }
+    certSection.hidden = false;
+  }
+
+  document.documentElement.classList.add('motion-ready');
+
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === plantSection) plantVisible = entry.isIntersecting;
+      if (entry.target.classList.contains('model-stats') && entry.isIntersecting && !counterStart) {
+        counterStart = performance.now();
+      }
+    }
+  }, { rootMargin: '100px 0px' });
+  visibility.observe(plantSection);
+  visibility.observe(document.querySelector('.model-stats'));
+
+  const labels = [
+    ['Waste in', [-3.1, .9, .2], 'assumed input'],
+    ['Grate and furnace', [-1.35, .7, .2], 'modelled'],
+    ['Boiler', [.55, 1.2, .2], 'modelled'],
+    ['Turbine', [2.05, .2, .2], 'modelled'],
+    ['Cleaning and stack', [3.25, 1.65, .2], 'modelled'],
+    ['Ash out', [-1.5, -1.02, .2], 'modelled']
+  ];
+  let hotspotButtons = [];
+
+  function initialiseWebGL() {
+    const gl = plantCanvas.getContext('webgl', { alpha: true, antialias: true, depth: false, powerPreference: 'low-power' });
+    if (!gl) return null;
+    const vertexSource = 'attribute vec3 p; attribute vec4 c; varying vec4 v; uniform float pointSize; void main(){gl_Position=vec4(p,1.0);gl_PointSize=pointSize;v=c;}';
+    const fragmentSource = 'precision mediump float; varying vec4 v; void main(){gl_FragColor=v;}';
+    const compile = (type, source) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error('Plant shader did not compile');
+      return shader;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertexSource));
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragmentSource));
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Plant programme did not link');
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    const p = gl.getAttribLocation(program, 'p');
+    const c = gl.getAttribLocation(program, 'c');
+    gl.enableVertexAttribArray(p);
+    gl.enableVertexAttribArray(c);
+    gl.vertexAttribPointer(p, 3, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribPointer(c, 4, gl.FLOAT, false, 28, 12);
+    const pointSize = gl.getUniformLocation(program, 'pointSize');
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+    plantStage.classList.add('has-webgl');
+    hotspotLayer.hidden = false;
+    hotspotButtons = labels.map(([label,,status], index) => {
+      const button = document.createElement('button');
+      button.className = 'hotspot';
+      button.type = 'button';
+      button.setAttribute('aria-label', `Show ${label} in the model walkthrough`);
+      button.innerHTML = `<span>${label} · ${status}</span>`;
+      button.addEventListener('click', () => steps[index].scrollIntoView({ behavior: 'smooth', block: 'center' }));
+      hotspotLayer.append(button);
+      return button;
+    });
+    return { gl, buffer, pointSize };
+  }
+  try { webgl = initialiseWebGL(); } catch (error) { console.warn('Plant model uses the SVG diagram:', error.message); }
+  steps[0].classList.add('is-active');
+
+
+  const parts = [
+    { centre: [-3.1, .22, 0], size: [.85, 1.35, .9], colour: [112, 162, 165], stage: 0 },
+    { centre: [-1.8, -.45, 0], size: [1.35, .42, 1.1], colour: [216, 132, 92], stage: 1 },
+    { centre: [-1.15, .55, 0], size: [1.25, 1.5, 1.12], colour: [165, 101, 76], stage: 1 },
+    { centre: [.55, .6, 0], size: [1.05, 1.95, 1.1], colour: [133, 171, 169], stage: 2 },
+    { centre: [2.05, -.35, 0], size: [1.15, .72, 1.0], colour: [104, 151, 156], stage: 3 },
+    { centre: [2.82, .14, 0], size: [.64, .8, .66], colour: [96, 139, 144], stage: 4 },
+    { centre: [3.55, .8, 0], size: [.40, 2.9, .42], colour: [153, 188, 184], stage: 4 },
+    { centre: [-1.75, -1.15, 0], size: [.95, .36, .75], colour: [145, 151, 144], stage: 5 }
+  ];
+  const flowPaths = [
+    { points: [[-3.75,.7,.15],[-2.45,.3,.15],[-1.8,-.45,.15]], colour: [240,157,101] },
+    { points: [[-1.15,1.2,.15],[.55,1.2,.15],[2.05,.0,.15]], colour: [245,199,129] },
+    { points: [[.55,1.55,.15],[2.82,.4,.15],[3.55,1.8,.15]], colour: [140,219,213] },
+    { points: [[-1.8,-.5,.15],[-1.75,-1.15,.15]], colour: [210,208,188] }
+  ];
+  function project(point, yaw, tilt) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
+    const x = point[0] * cy - point[2] * sy;
+    const z = point[0] * sy + point[2] * cy;
+    const y = point[1] * ct - z * st;
+    const depth = point[1] * st + z * ct;
+    const perspective = 1 / (1 + depth * .065);
+    return [x / 4.8 * perspective, y / 2.75 * perspective, depth / 10];
+  }
+  function vertex(out, xyz, rgba, yaw, tilt) {
+    const q = project(xyz, yaw, tilt);
+    out.push(q[0], q[1], q[2], rgba[0], rgba[1], rgba[2], rgba[3]);
+  }
+  function color(rgb, light = 1, alpha = 1) { return rgb.map(n => Math.min(1, n * light / 255)).concat(alpha); }
+  function boxFaces(part, yaw, tilt, active) {
+    const [x, y, z] = part.centre, [w, h, d] = part.size;
+    const corners = [
+      [x-w/2,y-h/2,z-d/2],[x+w/2,y-h/2,z-d/2],[x+w/2,y+h/2,z-d/2],[x-w/2,y+h/2,z-d/2],
+      [x-w/2,y-h/2,z+d/2],[x+w/2,y-h/2,z+d/2],[x+w/2,y+h/2,z+d/2],[x-w/2,y+h/2,z+d/2]
+    ];
+    const faces = [[0,1,2,3,.72],[4,5,6,7,1],[0,4,7,3,.84],[1,5,6,2,.95],[3,2,6,7,1.23],[0,1,5,4,.58]];
+    return faces.map(([a,b,c,d,shade]) => ({
+      depth: (project(corners[a],yaw,tilt)[2]+project(corners[b],yaw,tilt)[2]+project(corners[c],yaw,tilt)[2]+project(corners[d],yaw,tilt)[2])/4,
+      corners:[corners[a],corners[b],corners[c],corners[a],corners[c],corners[d]],
+      rgba:color(part.colour,shade * (active ? 1.22 : .82))
+    }));
+  }
+  function line(out, a, b, rgba, yaw, tilt) { vertex(out,a,rgba,yaw,tilt); vertex(out,b,rgba,yaw,tilt); }
+  function samplePath(points, t) {
+    const scaled = Math.min(points.length - 1 - 1e-6, Math.max(0,t) * (points.length - 1));
+    const i = Math.floor(scaled), f = scaled - i;
+    return points[i].map((n,j) => n + (points[i+1][j]-n)*f);
+  }
+  function drawPlant(time) {
+    if (!webgl || !plantVisible) return;
+    const { gl, buffer, pointSize } = webgl;
+    const rect = plantStage.getBoundingClientRect();
+    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    const width = Math.round(rect.width * ratio), height = Math.round(rect.height * ratio);
+    if (!width || !height) return;
+    if (plantCanvas.width !== width || plantCanvas.height !== height) {
+      plantCanvas.width = width; plantCanvas.height = height;
+      gl.viewport(0, 0, width, height);
+    }
+    const sectionRect = plantSection.getBoundingClientRect();
+    const scrollFraction = Math.min(1, Math.max(0, -sectionRect.top / Math.max(1, sectionRect.height - innerHeight)));
+    const yaw = -.28 + scrollFraction * .75 + Math.sin(time * .00016) * .12;
+    const tilt = .30;
+    const faces = parts.flatMap(part => boxFaces(part,yaw,tilt,part.stage===activeStep)).sort((a,b)=>b.depth-a.depth);
+    const triangles = [];
+    for (const face of faces) for (const corner of face.corners) vertex(triangles,corner,face.rgba,yaw,tilt);
+    const lines = [];
+    const lineColour = [0.7,0.88,0.85,.38];
+    for (let x = -4; x <= 4; x += 1) line(lines,[x,-1.42,-1.7],[x,-1.42,1.7],lineColour,yaw,tilt);
+    for (let z = -1.5; z <= 1.5; z += .5) line(lines,[-4,-1.42,z],[4,-1.42,z],lineColour,yaw,tilt);
+    const pipe = [0.82,.91,.87,.7];
+    const segments = [[[-2.55,.25,0],[-2.45,.25,0]],[[-.4,1.1,0],[0,1.1,0]],[[1.1,.9,0],[1.48,.2,0]],[[2.6,-.1,0],[2.82,-.1,0]],[[3.1,.15,0],[3.35,.15,0]],[[-1.8,-.7,0],[-1.8,-1.1,0]]];
+    for (const [a,b] of segments) line(lines,a,b,pipe,yaw,tilt);
+    const detail = [.86,.96,.92,.75], hot = [1,.63,.38,.8];
+    // The fine lines describe the process, not measured machine dimensions.
+    for (let i = 0; i < 5; i++) {
+      const x = -2.33 + i * .27;
+      line(lines,[x,-.22,-.58],[x,-.22,.58],hot,yaw,tilt); // grate bars
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = .12 + i * .17;
+      line(lines,[x,-.25,.57],[x,1.52,.57],detail,yaw,tilt); // boiler tubes
+    }
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8, b = (i+1) * Math.PI / 8;
+      line(lines,[2.05+Math.cos(a)*.29,-.35+Math.sin(a)*.29,.52],[2.05+Math.cos(b)*.29,-.35+Math.sin(b)*.29,.52],detail,yaw,tilt); // turbine wheel
+    }
+    for (const y of [-.25,.6,1.45,2.2]) {
+      line(lines,[3.34,y,.23],[3.76,y,.23],detail,yaw,tilt); // stack bands
+    }
+    line(lines,[-3.54,.9,.48],[-2.67,.9,.48],detail,yaw,tilt); // hopper rim
+    line(lines,[-2.2,-.94,.40],[-1.3,-.94,.40],detail,yaw,tilt); // ash bin rim
+    const points = [];
+    for (const flow of flowPaths) {
+      for (let i = 0; i < 14; i++) {
+        const phase = (i/14 + time * .00012) % 1;
+        vertex(points,samplePath(flow.points,phase),color(flow.colour,1,.8),yaw,tilt);
+      }
+    }
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    const draw = (data, mode, size) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      gl.uniform1f(pointSize, size);
+      gl.drawArrays(mode, 0, data.length / 7);
+    };
+    draw(triangles, gl.TRIANGLES, 1);
+    draw(lines, gl.LINES, 1);
+    draw(points, gl.POINTS, 4 * ratio);
+    hotspotButtons.forEach((button,index) => {
+      const q = project(labels[index][1],yaw,tilt);
+      button.style.left = `${(q[0]+1)*50}%`;
+      button.style.top = `${(1-q[1])*50}%`;
+      button.classList.toggle('is-active', index === activeStep);
+    });
+  }
+
+  function updateStep() {
+    if (!plantVisible) return;
+    const centre = innerHeight * .55;
+    let best = 0, distance = Infinity;
+    steps.forEach((step,index) => {
+      const r = step.getBoundingClientRect();
+      const d = Math.abs((r.top+r.bottom)/2 - centre);
+      if (d < distance) { distance = d; best = index; }
+    });
+    if (best !== activeStep) {
+      activeStep = best;
+      steps.forEach((step,index)=>step.classList.toggle('is-active',index===best));
+      progressLabel.textContent = `0${best+1} / 06`;
+    }
+  }
+  function updateCounters(time) {
+    if (!counterStart || countersDone) return;
+    const fraction = Math.min(1, (time-counterStart)/1100);
+    const eased = 1 - Math.pow(1-fraction,3);
+    for (const node of counters) {
+      const places = Number(node.dataset.decimals || 0);
+      const value = Number(node.dataset.count) * eased;
+      node.textContent = new Intl.NumberFormat('en-GB',{minimumFractionDigits:places,maximumFractionDigits:places}).format(value);
+    }
+    if (fraction === 1) countersDone = true;
+  }
+  function tick(time) {
+    raf = 0;
+    if (document.hidden || reduced.matches) return;
+    if (time-lastFrame < 1000/30) { raf = requestAnimationFrame(tick); return; }
+    lastFrame = time;
+    updateStep();
+    drawPlant(time);
+    updateCounters(time);
+    if (movingPointer) {
+      glow.style.left = `${pointerX}px`; glow.style.top = `${pointerY}px`;
+      movingPointer = false;
+    }
+    const hero = document.querySelector('.hero');
+    const drawing = document.querySelector('.hero-drawing');
+    if (hero.getBoundingClientRect().bottom > 0) {
+      const drift = Math.min(28, Math.max(0, scrollY * .06));
+      if (drawing) drawing.style.transform = `translateY(${drift}px)`;
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { if (!raf && !document.hidden && !reduced.matches) raf = requestAnimationFrame(tick); }
+  document.addEventListener('visibilitychange', () => {
+    start();
+  });
+  reduced.addEventListener('change', () => { if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; plantStage.classList.remove('has-webgl'); hotspotLayer.hidden = true; } else { if (webgl) { plantStage.classList.add('has-webgl'); hotspotLayer.hidden = false; } start(); } });
+  start();
+})();
+
+/* proof strip: pointer, focus and tap show one note, inline */
+(function(){
+  var s=document.querySelector('.proof-strip');if(!s)return;
+  var it=[].slice.call(s.querySelectorAll('.proof'));
+  function f(o,v){o.setAttribute('aria-expanded',v?'true':'false');o.querySelector('i').hidden=!v;}
+  function c(x){it.forEach(function(o){if(o!==x)f(o,false);});}
+  it.forEach(function(o){
+    var on=function(){c(o);f(o,true);},off=function(){f(o,false);};
+    o.addEventListener('click',function(){var v=o.getAttribute('aria-expanded')!=='true';c(o);f(o,v);});
+    o.addEventListener('focus',function(){if(o.matches(':focus-visible'))on();});
+    o.addEventListener('blur',off);
+    if(window.matchMedia('(hover:hover)').matches){o.addEventListener('mouseenter',on);o.addEventListener('mouseleave',off);}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')c(null);});
+})();
