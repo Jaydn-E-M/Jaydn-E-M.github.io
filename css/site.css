@@ -21,7 +21,7 @@
 :root[data-theme=dark]{color-scheme:dark;--canvas:#101d21;--canvas-rgb:16,29,33;--panel:#192a2f;--ink:#f1f4ef;--muted:#c0cbc7;--line:#3b5155;--accent:#e6a082;--accent-rgb:230,160,130;--accent-wash:#28373a;--inverse:#091619;--inverse-ink:#f1f4ef}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--canvas:#101d21;--canvas-rgb:16,29,33;--panel:#192a2f;--ink:#f1f4ef;--muted:#c0cbc7;--line:#3b5155;--accent:#e6a082;--accent-rgb:230,160,130;--accent-wash:#28373a;--inverse:#091619;--inverse-ink:#f1f4ef}}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:clip}
 body{margin:0;background:var(--canvas);color:var(--ink);font:var(--f-16)/1.65 Arial,Helvetica,sans-serif;overflow-x:hidden}
 ::selection{background:var(--accent);color:var(--panel)}
 a{color:inherit;text-underline-offset:.2em}
@@ -392,6 +392,19 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 @keyframes aura-b{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-7%,-6%) scale(.94)}}
 .hero-lead,.hero-more{position:relative;z-index:1}
 
+/* Home: a drawing of a hand and forearm, in the site's line style.
+   The parts come apart and pull back together on a 12 second loop. */
+.arm-figure{grid-column:2;margin:0;justify-self:end;width:min(100%,21rem);display:grid;gap:var(--s-12)}
+.arm-svg{width:100%;height:auto;color:var(--ink);overflow:visible}
+.arm-caption{margin:0;min-height:3.4em;color:var(--muted);font-size:var(--f-12);line-height:1.5}
+.arm-caption b{color:var(--ink)}
+.arm-part{transform-box:fill-box;transform-origin:center;animation:arm-parts 12s ease-in-out infinite;pointer-events:all;cursor:pointer}
+.arm-part :is(rect,circle,path,line,polyline){fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.arm-part:hover,.arm-part:focus-visible{color:var(--accent)}
+.arm-part:focus{outline:none}
+.arm-part:focus :is(rect,circle,path){stroke-width:3.2}
+@keyframes arm-parts{0%,9%{transform:translate(0,0) rotate(0)}33%,55%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}80%,100%{transform:translate(0,0) rotate(0)}}
+
 /* Hover: a small lift and a soft shadow, on cards and links only */
 @media(hover:hover){
   .feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers{transition:transform 220ms var(--ease),box-shadow 220ms var(--ease)}
@@ -404,7 +417,7 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .sheet,.page-veil,.skills-marquee{display:none}
 .hero{display:block;min-height:0;padding:0;overflow:visible;isolation:auto}
 .hero::before{display:none}
-.hero-lead{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:var(--s-24);max-width:46rem;min-height:clamp(26rem,58svh,38rem);padding-block:var(--s-48) var(--s-32)}
+.hero-lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:center;gap:var(--s-32);min-height:clamp(28rem,64svh,42rem);padding-block:var(--s-48) var(--s-32)}
 .hero h1{margin:0;max-width:24ch;font-size:clamp(1.9rem,3.4vw,3.1rem);line-height:1.1;animation:none}
 .hero-more{padding-block:var(--s-32) var(--s-64);border-top:1px solid var(--line)}
 .hero-intro{max-width:44rem;animation:none}
@@ -460,12 +473,15 @@ body .trade-gallery figcaption{display:none}
   .section{padding-block:var(--s-48)}
   .hero-lead{grid-template-columns:1fr;align-content:start;gap:var(--s-24);min-height:calc(100svh - 3.5rem - var(--bar) - 1px);padding-block:var(--s-24) var(--s-32)}
   .hero h1{font-size:clamp(1.6rem,7vw,2.1rem)}
+  .arm-figure{grid-column:1;justify-self:start;width:min(100%,14rem);margin-top:var(--s-8)}
+  .arm-detail{display:none}
+  .arm-part{animation-duration:9s}
   .hero-more{padding-block:var(--s-24) var(--s-48)}
   .viewer-prev,.viewer-next{top:auto;bottom:var(--s-24);translate:none}
 }
 @media(max-width:720px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .mobile-contact{color:#101d21}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}}
-@media print{.mobile-contact,.tabbar,.hero-aura,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part{animation:none;transform:none}}
+@media print{.mobile-contact,.tabbar,.hero-aura,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
 main>section{scroll-margin-top:calc(var(--bar) + var(--s-16))}

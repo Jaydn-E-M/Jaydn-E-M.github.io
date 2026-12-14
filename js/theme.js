@@ -67,11 +67,6 @@
 /* Trade work wording and photo gallery. The section itself is built in site.js;
    the words and the pictures are owned here, so a copy change is a small edit. */
 addEventListener('DOMContentLoaded', () => {
-  const intro = document.querySelector('#trade .section-heading p:not(.eyebrow)');
-  if (intro) intro.textContent = 'My own work, on top of my employed jobs: bathroom refits and garden decking.';
-  const fitting = document.querySelector('#trade .trade-card:nth-child(1) p');
-  if (fitting) fitting.textContent = 'Taking out the old suite, setting up the pipework, then fitting the new bath, basin, toilet and shower.';
-
   const note = document.querySelector('#trade-note');
   if (note) note.remove();
 

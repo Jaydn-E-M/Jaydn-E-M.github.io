@@ -414,6 +414,45 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')c(null);});
 })();
 
+/* Home: the drawn hand. Hover, tap or focus a part to read what it does. */
+(function () {
+  var svg = document.querySelector('.arm-svg');
+  var caption = document.querySelector('#arm-caption');
+  if (!svg || !caption) return;
+  var rest = caption.innerHTML;
+  var NOTES = {
+    fingers: 'Four fingers and a thumb. Each finger is drawn in two links, so the hand can curl around an object.',
+    palm: 'The palm plate. It carries the fingers and covers the tendon runs.',
+    wrist: 'The wrist joint. It turns the hand and takes the pull of the tendons.',
+    forearm: 'The forearm shell. It holds the servo and leaves space for power.',
+    servo: 'The servo. It turns electrical power into movement for the wrist and fingers.',
+    cable: 'The cable. It carries power and signals from the arm to the hand.',
+    tendons: 'The tendons. Thin lines that pull a finger closed when the motor turns.'
+  };
+  function say(part) {
+    var note = NOTES[part];
+    if (!note) return;
+    var name = document.createElement('b');
+    name.textContent = part.charAt(0).toUpperCase() + part.slice(1);
+    caption.replaceChildren(name, document.createTextNode(' - ' + note));
+  }
+  function clear() { caption.innerHTML = rest; }
+  [].slice.call(svg.querySelectorAll('[data-part]')).forEach(function (part) {
+    var on = function () { say(part.getAttribute('data-part')); };
+    part.addEventListener('pointerenter', on);
+    part.addEventListener('focus', on);
+    part.addEventListener('click', on);
+    part.addEventListener('pointerleave', clear);
+    part.addEventListener('blur', clear);
+    part.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); on(); }
+    });
+  });
+  svg.addEventListener('click', function (event) {
+    if (!event.target.closest('[data-part]')) clear();
+  });
+})();
+
 /* One section at a time. The tab bar replaces the flat scroll page:
    each tab shows its own sections and hides the rest. */
 (function () {
@@ -437,11 +476,11 @@
     trade.id = 'trade';
     trade.className = 'section wrap trade-section';
     trade.setAttribute('aria-labelledby', 'trade-title');
-    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Hands-on work, done to a finish. I fitted bathrooms, ran and connected pipework, and tiled walls and floors.</p></div>' +
+    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing and tiling, finished properly, and garden decking.</p></div>' +
       '<div class="trade-grid" id="trade-grid">' +
-      '<article class="trade-card"><h3>Bathroom fitting</h3><p>Removing the old suite, first fix for pipework, then fitting the new bath, basin, toilet and shower.</p></article>' +
-      '<article class="trade-card"><h3>Plumbing</h3><p>Connecting and securing fixtures, then checking for leaks and correct flow before anything is closed in.</p></article>' +
-      '<article class="trade-card"><h3>Tiling</h3><p>Walls and floors set out from a datum, cut accurately to reduce waste, and finished with clean joints.</p></article>' +
+      '<article class="trade-card"><h3>Bathroom fitting</h3><p>I removed the old suite, set up the pipework, then fitted the new bath, basin, toilet and shower.</p></article>' +
+      '<article class="trade-card"><h3>Plumbing</h3><p>I connected and secured the fixtures, then checked for leaks and correct flow before anything was closed in.</p></article>' +
+      '<article class="trade-card"><h3>Tiling</h3><p>I set out walls and floors from a datum, cut them accurately to reduce waste, and finished with clean joints.</p></article>' +
       '</div>' +
       '<p class="trade-note" id="trade-note">Photos of finished jobs go here.</p>';
     hero.after(trade);
