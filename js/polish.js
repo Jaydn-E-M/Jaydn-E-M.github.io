@@ -1,0 +1,107 @@
+/* Tab underline and smooth tab scrolling, the trade photo viewer and the phone
+   contact button. Runs after site.js (tab bar) and theme.js (photo gallery).
+   No network calls beyond the photos themselves, and no storage. */
+(() => {
+  'use strict';
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const behaviour = () => (calm.matches ? 'auto' : 'smooth');
+
+  // A thin accent line slides under the active tab.
+  const bar = document.querySelector('.tabbar');
+  if (bar) {
+    const ink = document.createElement('span');
+    ink.className = 'tab-ink';
+    ink.setAttribute('aria-hidden', 'true');
+    bar.append(ink);
+
+    const place = () => {
+      const on = bar.querySelector('[aria-selected="true"]');
+      if (!on) return;
+      ink.style.width = `${on.offsetWidth}px`;
+      ink.style.transform = `translateX(${on.offsetLeft}px)`;
+      bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
+      document.documentElement.classList.toggle('on-contact', on.textContent.trim() === 'Contact');
+    };
+    new MutationObserver(place).observe(bar, { subtree: true, attributeFilter: ['aria-selected'] });
+    addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    place();
+    requestAnimationFrame(() => ink.classList.add('is-ready'));
+
+    // site.js jumps to the top when a tab is chosen; glide there instead.
+    let from = 0;
+    bar.addEventListener('click', () => { from = scrollY; }, true);
+    bar.addEventListener('click', event => {
+      if (!event.target.closest('[role="tab"]') || calm.matches || from <= 0) return;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollTo({ top: Math.min(from, max), behavior: 'instant' });
+      requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'smooth' }));
+    });
+  }
+
+  // Trade work: tap a photo to open it large, then use arrows, swipe or the arrow keys.
+  addEventListener('DOMContentLoaded', () => {
+    const gallery = document.querySelector('.trade-gallery');
+    if (!gallery) return;
+    const figures = [...gallery.querySelectorAll('figure')];
+    const images = figures.map(figure => figure.querySelector('img'));
+    const sized = (src, width) => src.replace(/=w\d+$/, `=w${width}`);
+    if (!figures.length) return;
+
+    const viewer = document.createElement('dialog');
+    viewer.className = 'viewer';
+    viewer.setAttribute('aria-label', 'Trade work photo');
+    viewer.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<p class="viewer-count"></p>' +
+      '<button class="viewer-close" type="button" aria-label="Close the photo">×</button>' +
+      '<button class="viewer-prev" type="button" aria-label="Previous photo">‹</button>' +
+      '<button class="viewer-next" type="button" aria-label="Next photo">›</button>';
+    document.body.append(viewer);
+    const big = viewer.querySelector('img');
+    const caption = viewer.querySelector('figcaption');
+    const count = viewer.querySelector('.viewer-count');
+    let at = 0;
+
+    const show = index => {
+      at = (index + figures.length) % figures.length;
+      big.src = sized(images[at].src, 1600);
+      big.alt = images[at].alt;
+      caption.textContent = images[at].alt;
+      count.textContent = `${at + 1} / ${figures.length}`;
+      [at - 1, at + 1].forEach(n => { new Image().src = sized(images[(n + figures.length) % figures.length].src, 1600); });
+    };
+    const open = index => { show(index); viewer.showModal(); };
+
+    figures.forEach((figure, index) => {
+      const img = images[index];
+      img.src = sized(img.src, 700);
+      figure.tabIndex = 0;
+      figure.setAttribute('role', 'button');
+      figure.setAttribute('aria-label', `Open photo ${index + 1} of ${figures.length}: ${img.alt}`);
+      figure.addEventListener('click', () => open(index));
+      figure.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(index); }
+      });
+    });
+
+    viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
+    viewer.querySelector('.viewer-prev').addEventListener('click', () => show(at - 1));
+    viewer.querySelector('.viewer-next').addEventListener('click', () => show(at + 1));
+    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); show(at - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); show(at + 1); }
+    });
+    viewer.addEventListener('close', () => figures[at].focus());
+
+    let startX = null;
+    viewer.addEventListener('touchstart', event => { startX = event.touches[0].clientX; }, { passive: true });
+    viewer.addEventListener('touchend', event => {
+      if (startX === null) return;
+      const dx = event.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) show(dx < 0 ? at + 1 : at - 1);
+    }, { passive: true });
+  });
+})();
