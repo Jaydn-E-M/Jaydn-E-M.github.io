@@ -393,104 +393,24 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 @keyframes aura-b{from{transform:translate(0,0) scale(1.08)}to{transform:translate(-7%,-6%) scale(.94)}}
 .hero-lead,.hero-more{position:relative;z-index:1}
 
-/* Home: a drawing of a prosthetic hand, in the site's line style.
-   A turntable turns the arm a quarter turn, the parts come apart at the horizontal,
-   then it turns back and they make one piece again. One loop, 22 seconds. */
+/* Home: a prosthetic hand and forearm as a solid model (js/arm.js).
+   A small WebGL renderer draws the 45 pieces with real depth, flat light from the
+   top left and thin outlines; this SVG on top carries the centre lines, the arc
+   and one invisible hit area per piece, grouped into the seven focusable parts. */
 .arm-figure{grid-column:2;margin:0;justify-self:end;width:min(100%,23rem);display:grid;gap:var(--s-12)}
-.arm-svg{width:100%;height:auto;color:var(--ink);overflow:visible}
+.arm-stage{position:relative}
+.arm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.arm-svg{position:relative;display:block;width:100%;height:auto;color:var(--ink);overflow:hidden}
 .arm-caption{margin:0;min-height:3.4em;color:var(--muted);font-size:var(--f-12);line-height:1.5}
 .arm-caption b{color:var(--ink)}
-.arm-static{color:var(--muted)}
-.arm-static :is(path,ellipse,line,circle){fill:none;stroke:currentColor;stroke-width:.9;stroke-linecap:round}
+.arm-static{color:var(--muted);pointer-events:none}
+.arm-static polyline{fill:none;stroke:currentColor;stroke-width:.8;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .arm-static .arc{stroke-width:.7;stroke-dasharray:3 7;opacity:.7}
 .arm-static .cl{stroke-width:.6;stroke-dasharray:9 3 2 3;opacity:.38}
-.arm-static .h{stroke-width:.55;opacity:.75}
-.arm-turn{transform-box:view-box;transform-origin:128px 300px;animation:arm-turn 22s linear infinite;will-change:transform}
-.arm-twist{transform-box:view-box;transform-origin:128px 300px;animation:arm-twist 22s linear infinite;will-change:transform}
-/* The lines keep their weight while the arm turns, so it reads as a turn, not a squeeze. */
-.arm-twist :is(path,rect,circle,ellipse,line,polyline,polygon){vector-effect:non-scaling-stroke}
-/* Each piece carries a filled body behind its line work. The body takes the
-   same twist, but it stops at the part's own thickness, so at the edge-on
-   point the side of the part is what shows. --tx is set per piece in polish.js. */
-.arm-bodies{pointer-events:none}
-.arm-solid{transform-box:view-box;transform-origin:128px 300px;animation:arm-solid 22s linear infinite;will-change:transform}
-.arm-bodies :is(path,rect,polygon,circle,ellipse){fill:url(#arm-side);stroke:none}
-.arm-part .arm-face{fill:var(--face-top)}
-.arm-part{pointer-events:all;cursor:pointer}
-.arm-piece{transform-box:fill-box;transform-origin:center;animation:arm-pieces 22s linear infinite}
-.arm-leaders{color:var(--muted);opacity:0;pointer-events:none;animation:arm-leaders 22s linear infinite}
-.arm-leaders line{stroke:currentColor;stroke-width:.6;stroke-dasharray:2 5;fill:none}
-.arm-part :is(rect,circle,ellipse,path,line,polyline,polygon){fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round}
-.arm-part .pin{stroke-width:.85}
-.arm-part .h{stroke-width:.55;opacity:.8}
-.arm-part .t{stroke-width:.8;stroke-dasharray:4 4;opacity:.9}
-.arm-part .pad{stroke-width:1.1}
-.arm-part:hover,.arm-part:focus-visible{color:var(--accent)}
-.arm-part:focus{outline:none}
-.arm-part:focus :is(rect,circle,ellipse,path){stroke-width:1.9}
-@keyframes arm-turn{
-  0%,6%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
-  23%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
-  36.5%{transform:rotate(91.4deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  38%,76%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.42,0,.22,1)}
-  86.5%{transform:rotate(-1.2deg);animation-timing-function:cubic-bezier(.4,0,.4,1)}
-  88%,100%{transform:rotate(0deg)}
-}
-/* The arm spins round on its own length, then finishes the turn as it comes down.
-   The line work narrows to nothing at the edge-on point. The body behind it does
-   not: it keeps a fifth of its width there, so the part shows its side, not a gap. */
-@keyframes arm-twist{
-  0%,6%{transform:scaleX(1)}
-  8.5%{transform:scaleX(.866)}
-  10.17%{transform:scaleX(.643)}
-  11.42%{transform:scaleX(.208)}
-  13.5%{transform:scaleX(0)}
-  15.58%{transform:scaleX(-.208)}
-  17.25%{transform:scaleX(-.643)}
-  19.33%{transform:scaleX(-.94)}
-  21%,23%{transform:scaleX(-1)}
-  26.25%{transform:scaleX(-.643)}
-  27.69%{transform:scaleX(-.208)}
-  29.5%{transform:scaleX(0)}
-  31.31%{transform:scaleX(.208)}
-  32.75%{transform:scaleX(.643)}
-  34.56%{transform:scaleX(.94)}
-  36%,100%{transform:scaleX(1)}
-}
-/* The body a part casts: a small step down and right while the arm faces us,
-   growing to the full thickness as the part turns edge-on. Light from top left. */
-@keyframes arm-solid{
-  0%,6%{transform:translate(5px,5px) scaleX(1)}
-  8.5%{transform:translate(9px,9px) scaleX(.866)}
-  10.17%{transform:translate(11px,11px) scaleX(.643)}
-  11.42%{transform:translate(13px,13px) scaleX(max(var(--tx,.3),.208))}
-  13.5%{transform:translate(15px,15px) scaleX(var(--tx,.3))}
-  13.52%{transform:translate(15px,15px) scaleX(calc(-1 * var(--tx,.3)))}
-  15.58%{transform:translate(13px,13px) scaleX(calc(-1 * max(var(--tx,.3),.208)))}
-  17.25%{transform:translate(11px,11px) scaleX(-.643)}
-  19.33%{transform:translate(8px,8px) scaleX(-.94)}
-  21%,23%{transform:translate(5px,5px) scaleX(-1)}
-  26.25%{transform:translate(11px,11px) scaleX(-.643)}
-  27.69%{transform:translate(13px,13px) scaleX(calc(-1 * max(var(--tx,.3),.208)))}
-  29.5%{transform:translate(15px,15px) scaleX(calc(-1 * var(--tx,.3)))}
-  29.52%{transform:translate(15px,15px) scaleX(var(--tx,.3))}
-  31.31%{transform:translate(13px,13px) scaleX(max(var(--tx,.3),.208))}
-  32.75%{transform:translate(11px,11px) scaleX(.643)}
-  34.56%{transform:translate(8px,8px) scaleX(.94)}
-  36%,44%{transform:translate(5px,5px) scaleX(1)}
-  52%,62%{transform:translate(calc(var(--dx,0px) + 5px),calc(var(--dy,0px) + 5px)) scaleX(1)}
-  76%,100%{transform:translate(5px,5px) scaleX(1)}
-}
-@keyframes arm-leaders{
-  0%,46%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  52%,66%{opacity:.55}
-  74%,100%{opacity:0}
-}
-@keyframes arm-pieces{
-  0%,44%{transform:translate(0,0);animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  52%,62%{transform:translate(var(--dx),var(--dy));animation-timing-function:cubic-bezier(.4,0,.2,1)}
-  76%,100%{transform:translate(0,0)}
-}
+.arm-part{cursor:pointer}
+.arm-svg .arm-part:focus,.arm-svg .arm-part:focus-visible{outline:none}
+.arm-piece{fill:transparent;stroke:none;pointer-events:all}
+.arm-part:focus-visible .arm-piece{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 
 /* Hover: a small lift and a soft shadow, on cards and links only */
 @media(hover:hover){
@@ -641,8 +561,8 @@ body .trade-gallery .trade-group:first-child{margin-top:0}
   .tab-skills{position:sticky;right:0;background:rgba(var(--canvas-rgb),.96);box-shadow:-14px 0 14px -10px rgba(12,30,35,.28)}
 }
 
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}.arm-part,.arm-piece,.arm-turn,.arm-twist,.arm-leaders{animation:none;transform:none}.arm-solid{animation:none;transform:translate(5px,5px)}
-  .arm-leaders{opacity:0}.scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}
+  .scroll-progress,.hero-light{display:none}.feature-card::after,.trade-card::after{display:none}.card-extra,.tab-hint,.hero-light{transition:none}}
 @media print{.mobile-contact,.tabbar,.tab-hint,.hero-aura,.hero-light,.scroll-progress,.card-more,.viewer{display:none!important}.hero-lead{display:block;max-width:none;min-height:0;padding:0}.tab-out,.tab-in,.arm-part{animation:none!important}[data-reveal]{opacity:1!important;translate:none!important}}
 /* Print every tab at once: site.js hides inactive sections inline, so this overrides it */
 @media print{main>section:not([hidden]){display:block!important;opacity:1!important;transform:none!important}body .trade-gallery{grid-template-columns:repeat(4,1fr)!important;gap:6pt}body .trade-gallery figure{break-inside:avoid;box-shadow:none}body .trade-gallery figcaption{display:block;font-size:8pt;padding:2pt 0}}
