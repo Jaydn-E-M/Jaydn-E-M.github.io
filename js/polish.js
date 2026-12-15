@@ -26,10 +26,20 @@
     // The last tab viewed is kept under "tab" in localStorage, beside the theme
     // choice; site.js opens it on a return visit before the first paint.
 
+    // The tabs scroll inside their own strip on a narrow screen; Skills stays put
+    // beside it. The line rides inside the strip, so it scrolls with the tabs.
+    const strip = bar.querySelector('.tablist') || bar;
     const ink = document.createElement('span');
     ink.className = 'tab-ink';
     ink.setAttribute('aria-hidden', 'true');
-    bar.append(ink);
+    strip.append(ink);
+    // A soft fade at whichever edge still has tabs beyond it.
+    const edges = () => {
+      const more = strip.scrollWidth - strip.clientWidth > 1;
+      strip.classList.toggle('more-left', more && strip.scrollLeft > 1);
+      strip.classList.toggle('more-right', more && strip.scrollLeft < strip.scrollWidth - strip.clientWidth - 1);
+    };
+    strip.addEventListener('scroll', edges, { passive: true });
 
     const place = () => {
       const on = bar.querySelector('[aria-selected="true"]');
@@ -37,7 +47,8 @@
       // Moved and sized by transform only (the line is 100 px wide in CSS), so
       // the slide never asks the page for a new layout.
       ink.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`;
-      bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
+      strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
+      edges();
       const label = on.textContent.trim();
       document.documentElement.classList.toggle('on-contact', label === 'Contact');
       // Each tab already has its own address (/#trade and so on); give it its own title too.
@@ -55,6 +66,10 @@
     requestAnimationFrame(() => ink.classList.add('is-ready'));
 
   }
+
+  // iOS only shows :active (the press state on cards and buttons) once a page
+  // listens for touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
 
   // Skip link: move focus to the open tab's heading. Following #main would
   // change the address and send the visitor back to Home.
@@ -83,26 +98,97 @@
     const viewer = document.createElement('dialog');
     viewer.className = 'viewer';
     viewer.setAttribute('aria-label', 'Trade work photo');
-    viewer.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+    viewer.innerHTML = '<div class="viewer-veil"></div><figure><img alt=""><figcaption></figcaption></figure>' +
       '<p class="viewer-count"></p>' +
       '<button class="viewer-close" type="button" aria-label="Close the photo">×</button>' +
       '<button class="viewer-prev" type="button" aria-label="Previous photo">‹</button>' +
       '<button class="viewer-next" type="button" aria-label="Next photo">›</button>';
     document.body.append(viewer);
     const big = viewer.querySelector('img');
+    const veil = viewer.querySelector('.viewer-veil');
     const caption = viewer.querySelector('figcaption');
     const count = viewer.querySelector('.viewer-count');
+    const chrome = [caption, count, ...viewer.querySelectorAll('button')];
     let at = 0;
+    let closing = false;
 
+    // The large photo is sized from the shape of the one on the page, so it is
+    // the right size at once and does not jump when the sharper copy arrives.
+    const fit = () => {
+      const img = images[at];
+      const ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 4 / 5;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      let w = Math.min(innerWidth * 0.92, rem * 70), h = w / ratio;
+      if (h > innerHeight * 0.8) { h = innerHeight * 0.8; w = h * ratio; }
+      big.style.width = `${Math.round(w)}px`;
+      big.style.height = `${Math.round(h)}px`;
+    };
     const show = index => {
       at = (index + figures.length) % figures.length;
-      big.src = sized(images[at].src, 1600);
+      const want = at, sharp = new Image();
+      big.src = images[at].currentSrc || images[at].src;
+      sharp.onload = () => { if (want === at) big.src = sharp.src; };
+      sharp.src = sized(images[at].src, 1600);
       big.alt = images[at].alt;
       caption.textContent = images[at].alt;
       count.textContent = `${at + 1} / ${figures.length}`;
+      fit();
       [at - 1, at + 1].forEach(n => { new Image().src = sized(images[(n + figures.length) % figures.length].src, 1600); });
     };
-    const open = index => { show(index); viewer.showModal(); };
+
+    /* Opening and closing move like a tab change: the backdrop and controls fade
+       on the normal and quick tokens, and the photo travels (move curve) from its
+       own place on the page to the middle, cropped to the square it came from,
+       and back again on close. Reduced motion: instant. */
+    const still = () => calm.matches || !motion.ms('normal');
+    const onPage = () => {
+      const r = images[at].getBoundingClientRect();
+      return r.width && r.bottom > 0 && r.top < innerHeight ? r : null;
+    };
+    const flight = (from, to) => {
+      const s = Math.max(from.width / to.width, from.height / to.height);
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+      const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+      const ix = Math.max(0, (to.width - from.width / s) / 2), iy = Math.max(0, (to.height - from.height / s) / 2);
+      const round = parseFloat(getComputedStyle(images[at].closest('figure')).borderRadius) || 0;
+      return [
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${iy}px ${ix}px round ${round / s}px)` },
+        { transform: 'none', clipPath: `inset(0px 0px round ${parseFloat(getComputedStyle(big).borderRadius) || 0}px)` }
+      ];
+    };
+    const fade = (nodes, to, duration, easing) => nodes.map(node =>
+      node.animate([{ opacity: to ? 0 : 1 }, { opacity: to ? 1 : 0 }], { duration, easing, fill: 'both' }).finished);
+
+    const open = index => {
+      if (viewer.open) return;
+      show(index);
+      viewer.showModal();
+      if (still()) return;
+      const from = onPage(), to = big.getBoundingClientRect();
+      const normal = motion.ms('normal');
+      fade([veil, ...chrome], true, normal, motion.ease('out'));
+      if (from && to.width) {
+        images[at].style.visibility = 'hidden';
+        big.animate(flight(from, to), { duration: normal, easing: motion.ease('move') });
+      } else {
+        fade([big], true, normal, motion.ease('out'));
+      }
+    };
+    const close = () => {
+      if (!viewer.open || closing) return;
+      if (still()) { viewer.close(); return; }
+      closing = true;
+      const from = onPage(), to = big.getBoundingClientRect();
+      const quick = motion.ms('quick'), normal = motion.ms('normal');
+      const done = fade([veil, ...chrome], false, quick, motion.ease('in'));
+      if (from && to.width) {
+        images[at].style.visibility = 'hidden';
+        done.push(big.animate(flight(from, to).reverse(), { duration: normal, easing: motion.ease('move'), fill: 'both' }).finished);
+      } else {
+        done.push(...fade([big], false, quick, motion.ease('in')));
+      }
+      Promise.all(done).catch(() => {}).then(() => { closing = false; viewer.close(); });
+    };
 
     figures.forEach((figure, index) => {
       const img = images[index];
@@ -116,15 +202,26 @@
       });
     });
 
-    viewer.querySelector('.viewer-close').addEventListener('click', () => viewer.close());
-    viewer.querySelector('.viewer-prev').addEventListener('click', () => show(at - 1));
-    viewer.querySelector('.viewer-next').addEventListener('click', () => show(at + 1));
-    viewer.addEventListener('click', event => { if (event.target === viewer) viewer.close(); });
+    // Next and previous: the new photo fades in on the quick token.
+    const step = n => {
+      show(n);
+      if (!still()) big.animate([{ opacity: 0 }, { opacity: 1 }], { duration: motion.ms('quick'), easing: motion.ease('out') });
+    };
+    viewer.querySelector('.viewer-close').addEventListener('click', close);
+    viewer.querySelector('.viewer-prev').addEventListener('click', () => step(at - 1));
+    viewer.querySelector('.viewer-next').addEventListener('click', () => step(at + 1));
+    viewer.addEventListener('click', event => { if (event.target === viewer || event.target === veil) close(); });
+    viewer.addEventListener('cancel', event => { event.preventDefault(); close(); });
     viewer.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft') { event.preventDefault(); show(at - 1); }
-      if (event.key === 'ArrowRight') { event.preventDefault(); show(at + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); step(at - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); step(at + 1); }
     });
-    viewer.addEventListener('close', () => figures[at].focus());
+    viewer.addEventListener('close', () => {
+      [big, veil, ...chrome].forEach(node => node.getAnimations().forEach(a => a.cancel()));
+      images.forEach(img => { img.style.visibility = ''; });
+      figures[at].focus();
+    });
+    addEventListener('resize', () => { if (viewer.open) fit(); });
 
     let startX = null;
     viewer.addEventListener('touchstart', event => { startX = event.touches[0].clientX; }, { passive: true });
@@ -132,7 +229,7 @@
       if (startX === null) return;
       const dx = event.changedTouches[0].clientX - startX;
       startX = null;
-      if (Math.abs(dx) > 40) show(dx < 0 ? at + 1 : at - 1);
+      if (Math.abs(dx) > 40) step(dx < 0 ? at + 1 : at - 1);
     }, { passive: true });
   });
 })();

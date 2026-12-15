@@ -355,8 +355,7 @@ a:hover{color:var(--ink)}
 .theme-toggle{border-radius:999px;font-weight:700;letter-spacing:.02em}
 
 /* Tab bar: plain text tabs and a thin accent line that slides under the active one */
-body .tabbar.tabbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;gap:var(--s-4);overflow-x:auto;scrollbar-width:none;padding:0 max(var(--s-16),calc((100% - var(--max)) / 2));background:rgba(var(--canvas-rgb),.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-body .tabbar.tabbar::-webkit-scrollbar{display:none}
+body .tabbar.tabbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;overflow:visible;padding:0 max(var(--s-16),calc((100% - var(--max)) / 2));background:rgba(var(--canvas-rgb),.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 body .tabbar.tabbar button{flex:none;min-height:var(--bar);padding:0 var(--s-12);border:0;border-radius:0;background:transparent;color:var(--muted);font-size:var(--f-14);font-weight:600;white-space:nowrap;transition:color var(--dur-quick) var(--ease-out)}
 body .tabbar.tabbar button:hover{background:transparent;color:var(--ink)}
 body .tabbar.tabbar button[aria-selected=true]{background:transparent;color:var(--ink);font-weight:700}
@@ -389,7 +388,7 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
 .arm-stage{position:relative}
 .arm-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .arm-svg{position:relative;display:block;width:100%;height:auto;color:var(--ink);overflow:hidden}
-.arm-caption{margin:0;min-height:3.4em;color:var(--muted);font-size:var(--f-12);line-height:1.5}
+.arm-caption{margin:0;color:var(--muted);font-size:var(--f-12);line-height:1.5}
 .arm-caption b{color:var(--ink)}
 .arm-static{color:var(--muted);pointer-events:none}
 .arm-static polyline{fill:none;stroke:currentColor;stroke-width:.8;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -437,10 +436,11 @@ body .trade-gallery figure:focus-visible{outline:3px solid var(--accent);outline
 body .trade-gallery figcaption{display:none}
 
 /* Photo viewer */
-.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(8,14,16,.95);color:#f4f6f2;overscroll-behavior:contain}
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#f4f6f2;overscroll-behavior:contain}
 .viewer::backdrop{background:transparent}
-.viewer[open]{display:grid;place-items:center;animation:viewer-in var(--dur-normal) var(--ease-out) both}
-@keyframes viewer-in{from{opacity:0}to{opacity:1}}
+.viewer[open]{display:grid;place-items:center}
+.viewer-veil{position:absolute;inset:0;background:rgba(8,14,16,.95)}
+.viewer figure{position:relative}
 .viewer figure{margin:0;display:grid;justify-items:center;gap:var(--s-12);padding:var(--s-16)}
 .viewer img{display:block;max-width:min(92vw,70rem);max-height:80dvh;width:auto;height:auto;border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.5);touch-action:pan-y}
 .viewer figcaption{max-width:40rem;text-align:center;font-size:var(--f-14);color:#c4d1ce}
@@ -542,13 +542,19 @@ body .trade-gallery .trade-group:first-child{margin-top:0}
 .cert-covers{margin:0;font-size:var(--f-16);line-height:1.55}
 
 /* Tab bar: the tabs, then a link to the skills page */
-.tablist{display:flex;gap:var(--s-4);flex:none}
-.tab-skills{flex:none;display:inline-flex;align-items:center;min-height:var(--bar);margin-left:auto;padding:0 var(--s-12);color:var(--accent);font-size:var(--f-14);font-weight:700;text-decoration:none;white-space:nowrap}
+.tablist{position:relative;display:flex;gap:var(--s-4);flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:var(--s-32)}
+.tablist::-webkit-scrollbar{display:none}
+/* More tabs beyond an edge: that edge fades, so the strip reads as scrollable. */
+.tablist.more-right{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - var(--s-32)),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - var(--s-32)),transparent)}
+.tablist.more-left{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--s-32));mask-image:linear-gradient(90deg,transparent,#000 var(--s-32))}
+.tablist.more-left.more-right{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--s-32),#000 calc(100% - var(--s-32)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--s-32),#000 calc(100% - var(--s-32)),transparent)}
+.tab-skills{flex:none;display:inline-flex;align-items:center;min-height:var(--bar);margin-left:var(--s-8);padding:0 var(--s-12);color:var(--accent);font-size:var(--f-14);font-weight:700;text-decoration:none;white-space:nowrap}
 .tab-skills:hover{color:var(--ink)}
 .tab-skills:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
-/* On a phone the bar scrolls, so keep the skills link in view at the right edge */
-@media (max-width:640px){
-  .tab-skills{position:sticky;right:0;background:rgba(var(--canvas-rgb),.96);box-shadow:-14px 0 14px -10px rgba(12,30,35,.28)}
+/* On a phone the tabs scroll in their strip and Skills sits beside it, after a
+   thin divider: always in view, never over a tab. */
+@media (max-width:720px){
+  .tab-skills{margin-left:0;padding-inline:var(--s-12) 0;border-left:1px solid var(--line);margin-block:var(--s-12);min-height:0}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-aura::before,.hero-aura::after,.tab-out,.tab-in,.viewer[open]{animation:none}.motion-ready [data-reveal]{opacity:1;translate:none;transition:none}.tab-ink.is-ready,body .trade-gallery img{transition:none}body .trade-gallery figure:hover img{transform:none}.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,a.text-link,.site-footer a{transform:none;transition:none}
@@ -592,3 +598,34 @@ body .tabbar.tabbar button:focus-visible{outline:3px solid var(--accent);outline
 ::view-transition-old(root){animation:tab-out var(--dur-quick) var(--ease-in) both}
 ::view-transition-new(root){animation:tab-in var(--dur-normal) var(--ease-out) var(--dur-quick) both}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* Interactions, all on the quick token. A pointer gets a hover, a keyboard gets
+   the same change on focus, and a tap gets a press. Everything comes back on the
+   quick token when the pointer leaves. Nothing here runs while the visitor is
+   idle, and reduced motion keeps the colour change but drops the movement. */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+a{transition:color var(--dur-quick) var(--ease-out)}
+.button,.theme-toggle,.card-more,.tab-skills,a.text-link,.site-footer a{transition:color var(--dur-quick) var(--ease-out),background-color var(--dur-quick) var(--ease-out),border-color var(--dur-quick) var(--ease-out),transform var(--dur-quick) var(--ease-out)}
+.button:focus-visible{background:var(--ink);color:var(--canvas);transform:translateY(-2px)}
+.button:active{transform:translateY(0) scale(.98)}
+.theme-toggle:focus-visible,.card-more:focus-visible{border-color:var(--accent);color:var(--accent)}
+.theme-toggle:active,.card-more:active,.tab-skills:active{transform:scale(.97)}
+a.text-link:focus-visible,.site-footer a:focus-visible{color:var(--ink);transform:translateY(-1px)}
+.tab-skills:focus-visible{color:var(--ink)}
+.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,body .trade-gallery figure{transition:transform var(--dur-quick) var(--ease-out),box-shadow var(--dur-quick) var(--ease-out)}
+@media(hover:hover){body .trade-gallery figure:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}}
+:is(.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,body .trade-gallery figure):is(:focus-visible,:has(:focus-visible)){transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+:is(.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,body .trade-gallery figure):active{transform:translateY(-1px) scale(.985);box-shadow:var(--shadow)}
+.arm-notes{display:grid}
+.arm-note{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(calc(var(--s-4) / 2));transition:opacity calc(var(--dur-quick) / 2) var(--ease-in),visibility calc(var(--dur-quick) / 2) var(--ease-in),transform calc(var(--dur-quick) / 2) var(--ease-in)}
+.arm-note.is-on{opacity:1;visibility:visible;transform:none;transition:opacity var(--dur-quick) var(--ease-out) calc(var(--dur-quick) / 2),visibility var(--dur-quick) var(--ease-out) calc(var(--dur-quick) / 2),transform var(--dur-quick) var(--ease-out) calc(var(--dur-quick) / 2)}
+.arm-note b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  .button:focus-visible,.button:active,.theme-toggle:active,.card-more:active,.tab-skills:active,a.text-link:focus-visible,.site-footer a:focus-visible,.arm-note,
+  :is(.feature-card,.method-grid article,.certificate-list li,.hardware-links a,.trade-card,.case-proof,.evidence-grid figure,.offers,body .trade-gallery figure):is(:hover,:focus-visible,:has(:focus-visible),:active){transform:none}
+}
+/* The certificate dialog has no photo to fly, so it keeps a solid backdrop and
+   simply fades in on the normal token. */
+.cert-viewer{background:rgba(8,14,16,.95)}
+.cert-viewer[open]{animation:fade-in var(--dur-normal) var(--ease-out) both}
+@keyframes fade-in{from{opacity:0}}

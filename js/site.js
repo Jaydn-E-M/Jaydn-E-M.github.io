@@ -6,6 +6,7 @@ window.motion = (function () {
   return {
     ms: function (name) { return time(css('--dur-' + name)); },
     loop: function (name) { return time(css('--loop-' + name)) / 1000; },
+    ease: function (name) { return css('--ease-' + name) || 'ease'; },
     curve: function (name) {
       var m = css('--ease-' + name).match(/cubic-bezier\(([^)]+)\)/);
       return m ? m[1].split(',').map(Number) : [0.42, 0, 0.58, 1];
@@ -428,12 +429,16 @@ window.motion = (function () {
   document.addEventListener('keydown',function(e){if(e.key==='Escape')c(null);});
 })();
 
-/* Home: the drawn hand. Hover, tap or focus a part to read what it does. */
+/* Home: the arm's labels. Hover, tap or focus a part to read what it does.
+   Every note sits in the same grid cell, so the caption keeps the height of the
+   longest one and never jumps; the old note leaves before the new one arrives
+   (CSS, on the quick token). A hidden live line reads the change out. */
 (function () {
   var svg = document.querySelector('.arm-svg');
-  var caption = document.querySelector('#arm-caption');
-  if (!svg || !caption) return;
-  var rest = caption.innerHTML;
+  var live = document.querySelector('#arm-caption');
+  var stack = document.querySelector('.arm-notes');
+  if (!svg || !live || !stack) return;
+  var rest = live.textContent;
   var NOTES = {
     fingers: 'Four fingers in three parts and a thumb in two, with a pin at each joint so the hand can curl.',
     palm: 'The palm plate. Screw holes hold it on, and the pad in the middle is where a sensor would sit.',
@@ -443,27 +448,43 @@ window.motion = (function () {
     cable: 'The cable. It carries power and signals from the arm to the hand.',
     tendons: 'The tendons. Thin lines that pull a finger closed when the motor turns.'
   };
-  function say(part, element) {
-    var note = NOTES[part];
-    if (!note) return;
-    var name = document.createElement('b');
-    name.textContent = element.getAttribute('aria-label') || part.charAt(0).toUpperCase() + part.slice(1);
-    caption.replaceChildren(name, document.createTextNode(' - ' + note));
-  }
-  function clear() { caption.innerHTML = rest; }
+  var notes = { '': stack.querySelector('.arm-note') }, names = {}, current = '';
   [].slice.call(svg.querySelectorAll('[data-part]')).forEach(function (part) {
-    var on = function () { say(part.getAttribute('data-part'), part); };
+    var key = part.getAttribute('data-part');
+    if (!NOTES[key] || notes[key]) return;
+    names[key] = part.getAttribute('aria-label') || key.charAt(0).toUpperCase() + key.slice(1);
+    var el = document.createElement('span'), b = document.createElement('b');
+    el.className = 'arm-note';
+    b.textContent = names[key];
+    el.append(b, document.createTextNode(' - ' + NOTES[key]));
+    stack.append(el);
+    notes[key] = el;
+  });
+  function set(key) {
+    if (key === current) return;
+    current = key;
+    Object.keys(notes).forEach(function (k) { notes[k].classList.toggle('is-on', k === key); });
+    live.textContent = key ? names[key] + ' - ' + NOTES[key] : rest;
+  }
+  [].slice.call(svg.querySelectorAll('[data-part]')).forEach(function (part) {
+    var key = part.getAttribute('data-part');
+    var on = function () { set(key); };
+    var off = function (event) {
+      // A finger lifting off the screen is not a reason to hide what it just tapped.
+      if (event && event.pointerType === 'touch') return;
+      if (current === key) set('');
+    };
     part.addEventListener('pointerenter', on);
     part.addEventListener('focus', on);
     part.addEventListener('click', on);
-    part.addEventListener('pointerleave', clear);
-    part.addEventListener('blur', clear);
+    part.addEventListener('pointerleave', off);
+    part.addEventListener('blur', function () { if (current === key) set(''); });
     part.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); on(); }
     });
   });
-  svg.addEventListener('click', function (event) {
-    if (!event.target.closest('[data-part]')) clear();
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest || !event.target.closest('.arm-svg [data-part]')) set('');
   });
 })();
 
@@ -595,7 +616,10 @@ window.motion = (function () {
   function show(id, push, moved) {
     var tab = TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
     var next = nodesFor(tab);
-    TABS.forEach(function (t) { buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false'); });
+    TABS.forEach(function (t) {
+      buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false');
+      buttons[t.id].tabIndex = t.id === tab.id ? 0 : -1;
+    });
     if (push) {
       // A new history entry per tab, so Back and Forward move between tabs.
       var url = tab.id === 'home' ? location.pathname + location.search : '#' + tab.id;

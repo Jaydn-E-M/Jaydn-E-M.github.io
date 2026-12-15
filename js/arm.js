@@ -377,8 +377,23 @@
     });
   }
 
-  /* ---- highlight the part being read ---- */
-  var hiPart = null;
+  /* ---- highlight the part being read: each part's tint eases in and out on
+     the quick token, and only asks for frames while it is changing ---- */
+  var hiPart = null, glow = {}, glowAt = 0;
+  function stepGlow() {
+    var now = performance.now(), q = M ? M.ms('quick') : 160, dt = glowAt ? now - glowAt : 0, moving = false;
+    glowAt = now;
+    ['fingers', 'palm', 'wrist', 'forearm', 'servo', 'cable', 'tendons'].forEach(function (k) {
+      var to = k === hiPart ? 1 : 0, v = glow[k] || 0;
+      v = q > 0 ? (to > v ? Math.min(to, v + dt / q) : Math.max(to, v - dt / q)) : to;
+      glow[k] = v;
+      if (v !== to) moving = true;
+    });
+    return moving;
+  }
+  function fading() {
+    return ['fingers', 'palm', 'wrist', 'forearm', 'servo', 'cable', 'tendons'].some(function (k) { return (glow[k] || 0) !== (k === hiPart ? 1 : 0); });
+  }
   svg.querySelectorAll('[data-part]').forEach(function (g) {
     var on = function () { hiPart = g.getAttribute('data-part'); kick(); };
     var off = function () { if (hiPart === g.getAttribute('data-part')) hiPart = null; kick(); };
@@ -468,7 +483,7 @@
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     R.tri.ranges.forEach(function (r, i) {
       gl.uniformMatrix4fv(f.u.uMV, false, mvs[i]); gl.uniformMatrix3fv(f.u.uNM, false, nm(mvs[i]));
-      gl.uniform1f(f.u.uHi, parts[i] === hiPart ? 1 : 0);
+      gl.uniform1f(f.u.uHi, glow[parts[i]] || 0);
       gl.drawArrays(gl.TRIANGLES, r[0], r[1]);
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -478,7 +493,7 @@
     gl.uniformMatrix4fv(e.u.uP, false, PROJ); gl.uniform2fv(e.u.uVP, vp); gl.uniform1f(e.u.uW, 0.55 * dpr);
     R.ed.ranges.forEach(function (r, i) {
       gl.uniformMatrix4fv(e.u.uMV, false, mvs[i]); gl.uniformMatrix3fv(e.u.uNM, false, nm(mvs[i]));
-      gl.uniform4fv(e.u.uC, (parts[i] === hiPart ? COL.accent : COL.edge).concat(1));
+      gl.uniform4fv(e.u.uC, mix(COL.edge, COL.accent, glow[parts[i]] || 0).concat(1));
       gl.drawArrays(gl.TRIANGLES, r[0], r[1]);
     });
 
@@ -501,7 +516,7 @@
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, canvas.width, canvas.height); c.setTransform(k, 0, 0, k, 0, 0);
     c.lineJoin = 'round'; c.lineWidth = 0.6 / (k / dpr);
     var arm = mul(VIEW, armMatrix(s)), all = [];
-    P.map(function (p) { return { f: p.faces, mv: pieceMatrix(arm, p, s.apart), hi: p.part === hiPart }; })
+    P.map(function (p) { return { f: p.faces, mv: pieceMatrix(arm, p, s.apart), hi: (glow[p.part] || 0) > 0.5 }; })
       .concat([{ f: STAND, mv: VIEW }]).forEach(function (g) {
         var r = nm(g.mv);
         g.f.forEach(function (f) {
@@ -532,6 +547,7 @@
   }
   var clock = 0, last = 0, held = null, raf = 0, visible = true, frame = 0;
   function render() {
+    stepGlow();
     var s = pose(held != null ? held : (reduced.matches ? 0 : clock));
     if (reduced.matches && held == null) { s.apart = 0; s.leaders = 0; }
     if (mode === 'gl') drawGL(s); else if (mode === '2d') draw2D(s);
@@ -543,11 +559,14 @@
     if (last) clock += Math.min(0.1, (now - last) / 1000);
     last = now;
     render();
-    if (running()) raf = requestAnimationFrame(tick); else last = 0;
+    if (running() || fading()) raf = requestAnimationFrame(tick);
+    if (!running()) last = 0;
+    if (!fading()) glowAt = 0;
   }
   function running() { return visible && !document.hidden && !reduced.matches && held == null && mode !== 'none'; }
   function kick() {
-    if (running()) { if (!raf) raf = requestAnimationFrame(tick); } else if (mode !== 'none') render();
+    if (mode === 'none') return;
+    if (running() || fading()) { if (!raf) raf = requestAnimationFrame(tick); } else render();
   }
 
   function start() {
