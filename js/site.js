@@ -166,6 +166,11 @@ window.motion = (function () {
     node.dataset.reveal = '';
     node.style.setProperty('--i', index % 3);
   });
+  // Anything already on screen when this runs stays as it was painted: no blink.
+  revealTargets.forEach(node => {
+    const r = node.getBoundingClientRect();
+    if (r.height && r.top < innerHeight && r.bottom > 0) node.classList.add('in-view');
+  });
   const revealObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
@@ -521,51 +526,31 @@ window.motion = (function () {
     hero.after(trade);
   }
 
-  var style = document.createElement('style');
-  style.textContent = '.site-header nav{display:none!important}' +
-    '.tabbar{display:flex;flex-wrap:wrap;gap:.4rem;padding:.9rem 4vw;position:sticky;top:0;z-index:40;background:var(--bg,#0f1414);border-bottom:1px solid rgba(255,255,255,.1)}' +
-    '.tabbar button{font:inherit;font-size:.9rem;padding:.45rem .8rem;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:inherit;cursor:pointer}' +
-    '.tabbar button[aria-selected="true"]{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}' +
-    '.tabbar button:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-    '.trade-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1.2rem}' +
-    '.trade-card{padding:1rem 1.1rem;border:1px solid rgba(255,255,255,.12);border-radius:14px}' +
-    '.trade-card h3{margin:.1rem 0 .4rem;font-size:1rem}' +
-    '.trade-card p{margin:0;font-size:.94rem;line-height:1.5}' +
-    '.trade-note{margin-top:1rem;font-size:.9rem;opacity:.7}';
-  document.head.append(style);
 
-  var bar = document.createElement('div');
-  bar.className = 'tabbar';
-  var list = document.createElement('div');
-  list.className = 'tablist';
-  list.setAttribute('role', 'tablist');
-  list.setAttribute('aria-label', 'Sections');
+  // The bar, its tabs and the hint are in the page (index.html) so the first
+  // paint already has them; build them here only if a page lacks them.
+  var bar = document.querySelector('.tabbar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.className = 'tabbar';
+    bar.innerHTML = '<div class="tablist" role="tablist" aria-label="Sections" aria-describedby="tab-hint">' +
+      TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t.id + '" aria-selected="false" tabindex="-1">' + t.label + '</button>'; }).join('') +
+      '</div><a class="tab-skills" href="skills.html">Skills</a>';
+    header.after(bar);
+  }
+  if (!document.querySelector('#tab-hint')) {
+    var hint = document.createElement('p');
+    hint.className = 'tab-hint';
+    hint.id = 'tab-hint';
+    hint.textContent = 'Use the left and right arrow keys to move between tabs.';
+    bar.after(hint);
+  }
   var buttons = {};
   TABS.forEach(function (tab) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = tab.label;
-    b.setAttribute('role', 'tab');
-    b.setAttribute('aria-selected', 'false');
+    var b = bar.querySelector('[data-tab="' + tab.id + '"]');
     b.addEventListener('click', function () { show(tab.id, true); });
-    list.append(b);
     buttons[tab.id] = b;
   });
-  // The skills page is a page of its own, so it is a link beside the tabs.
-  var skills = document.createElement('a');
-  skills.className = 'tab-skills';
-  skills.href = 'skills.html';
-  skills.textContent = 'Skills';
-  bar.append(list, skills);
-  header.after(bar);
-
-  // A short hint, read out with the bar and shown when the bar has focus.
-  var hint = document.createElement('p');
-  hint.className = 'tab-hint';
-  hint.id = 'tab-hint';
-  hint.textContent = 'Use the left and right arrow keys to move between tabs.';
-  list.setAttribute('aria-describedby', 'tab-hint');
-  bar.after(hint);
 
   // Left and right arrows move between tabs, and open the tab they land on.
   bar.addEventListener('keydown', function (event) {
@@ -602,7 +587,12 @@ window.motion = (function () {
   }
 
   // Exactly these nodes are in the flow; every other section is display:none.
-  function settle(nodes) {
+  // The page's data-tab (set before the first paint) follows, so the CSS that
+  // chose the first tab agrees with every later one.
+  var stage = document.querySelector('main');
+  function settle(nodes, id) {
+    if (id) document.documentElement.dataset.tab = id;
+    stage.classList.remove('tab-out', 'tab-in');
     all.forEach(function (node) {
       var on = nodes.indexOf(node) !== -1;
       node.classList.remove('tab-out', 'tab-in');
@@ -638,21 +628,25 @@ window.motion = (function () {
     var leave = motion.ms('quick'), arrive = motion.ms('normal');
 
     if (!leave || !onScreen.length || same) {
-      settle(next);
+      settle(next, tab.id);
       if (push || moved) top();
       return;
     }
 
     // A newer choice clears this timer and starts again from a known list, so
     // nothing is left half faded or stuck hidden.
-    onScreen.forEach(function (node) { node.classList.remove('tab-in'); node.classList.add('tab-out'); });
+    // The fade runs on <main>, which keeps one layer of its own for good, so the
+    // new panel is painted once rather than again when its fade ends.
+    stage.classList.remove('tab-in');
+    stage.classList.add('tab-out');
     timer = setTimeout(function () {
       if (me !== run) return;
-      settle(next);
+      settle(next, tab.id);
       top();
-      next.forEach(function (node) { node.classList.add('tab-in'); });
+      stage.classList.remove('tab-out');
+      stage.classList.add('tab-in');
       timer = setTimeout(function () {
-        if (me === run) next.forEach(function (node) { node.classList.remove('tab-in'); });
+        if (me === run) stage.classList.remove('tab-in');
       }, arrive);
     }, leave);
   }
@@ -670,7 +664,7 @@ window.motion = (function () {
     if (!calm.matches) return;
     clearTimeout(timer);
     run++;
-    settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]));
+    settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]), target);
   });
   try {
     var last = localStorage.getItem('tab');

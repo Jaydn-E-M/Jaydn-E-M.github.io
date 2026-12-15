@@ -32,7 +32,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--canvas:#101d21;--canvas-rgb:16,29,33;--panel:#192a2f;--ink:#f1f4ef;--muted:#c0cbc7;--line:#3b5155;--accent:#e6a082;--accent-rgb:230,160,130;--accent-wash:#28373a;--inverse:#091619;--inverse-ink:#f1f4ef;--face-top:#3f5a63;--face-side:#1d3138;--face-dark:#0c171b}}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:clip}
-body{margin:0;background:var(--canvas);color:var(--ink);font:var(--f-16)/1.65 Arial,Helvetica,sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--canvas);color:var(--ink);font:var(--f-16)/1.65 Arial,Helvetica,sans-serif;overflow-x:clip}
 ::selection{background:var(--accent);color:var(--panel)}
 a{color:inherit;text-underline-offset:.2em}
 a:hover{color:var(--accent)}
@@ -355,7 +355,7 @@ a:hover{color:var(--ink)}
 .theme-toggle{border-radius:999px;font-weight:700;letter-spacing:.02em}
 
 /* Tab bar: plain text tabs and a thin accent line that slides under the active one */
-body .tabbar.tabbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;overflow:visible;padding:0 max(var(--s-16),calc((100% - var(--max)) / 2));background:rgba(var(--canvas-rgb),.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+body .tabbar.tabbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;align-items:stretch;gap:0;overflow:visible;padding:0 max(var(--s-16),calc((100% - var(--max)) / 2));background:rgba(var(--canvas-rgb),.97);border-bottom:1px solid var(--line)}
 body .tabbar.tabbar button{flex:none;min-height:var(--bar);padding:0 var(--s-12);border:0;border-radius:0;background:transparent;color:var(--muted);font-size:var(--f-14);font-weight:600;white-space:nowrap;transition:color var(--dur-quick) var(--ease-out)}
 body .tabbar.tabbar button:hover{background:transparent;color:var(--ink)}
 body .tabbar.tabbar button[aria-selected=true]{background:transparent;color:var(--ink);font-weight:700}
@@ -576,15 +576,13 @@ body .tabbar.tabbar button:focus-visible{outline:3px solid var(--accent);outline
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) a.skip-link{color:#101d21}}
 
 /* Motion: first arrival and page changes, on the same tokens as the tabs.
-   Home arrives once, calm and short: the statement first, then the arm, then the
-   rest, all within the slow duration plus a small stagger, so reading never
-   waits. A return (Back, Forward, a page change that already faded in, or any
-   tab change after the first) skips it, so nothing replays. */
-.hero h1,.hero-now,.arm-figure,.hero-more{animation:tab-in var(--dur-slow) var(--ease-out) both}
-.hero-now{animation-delay:calc(var(--dur-quick) / 2)}
-.arm-figure{animation-delay:var(--dur-quick)}
-.hero-more{animation-delay:calc(var(--dur-quick) * 1.5)}
-.is-return :is(.hero h1,.hero-now,.arm-figure,.hero-more){animation:none}
+   The Home statement is there, still and readable, in the very first paint; only
+   the arm and the block below it settle in once, calm and short. A return (Back,
+   Forward, a page change that already faded in, or any tab change after the
+   first) skips even that, so nothing replays. */
+.arm-figure,.hero-more{animation:tab-in var(--dur-slow) var(--ease-out) both}
+.hero-more{animation-delay:calc(var(--dur-quick) / 2)}
+.is-return :is(.arm-figure,.hero-more){animation:none}
 /* Between real pages (skills and the hardware notes) the browser's view
    transition runs where it is supported: the old page leaves and the new one
    arrives like a tab change, and the brand and theme button in the header hold
@@ -629,3 +627,33 @@ a.text-link:focus-visible,.site-footer a:focus-visible{color:var(--ink);transfor
 .cert-viewer{background:rgba(8,14,16,.95)}
 .cert-viewer[open]{animation:fade-in var(--dur-normal) var(--ease-out) both}
 @keyframes fade-in{from{opacity:0}}
+
+/* First paint, before any script: the tab chosen in the head is the only one in
+   the flow, the tab bar and hint already hold their space, the chosen tab is
+   underlined until the sliding line takes over, and the theme button keeps its
+   place while it waits to be shown. Without scripts the page is one long page
+   with its header links, and the bar is hidden. */
+html:not([data-tab]) .tabbar,html:not([data-tab]) .tab-hint{display:none}
+html[data-tab] .site-header nav{display:none}
+html[data-tab=home] main>section:not(.hero),html[data-tab=trade] main>section:not(#trade),html[data-tab=work] main>section:not(#work),
+html[data-tab=study] main>section:not(#study):not(#certificates),html[data-tab=plant] main>section:not(#plant),html[data-tab=hardware] main>section:not(#hardware),
+html[data-tab=about] main>section:not(#about):not(#method):not(#now),html[data-tab=contact] main>section:not(#contact){display:none}
+.tabbar:not(.has-ink) [aria-selected=true]{box-shadow:inset 0 -2px 0 var(--accent)}
+.theme-toggle[hidden]{display:inline-flex;visibility:hidden}
+.trade-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1.2rem}
+.trade-card{padding:1rem 1.1rem;border:1px solid rgba(255,255,255,.12);border-radius:14px}
+.trade-card h3{margin:.1rem 0 .4rem;font-size:1rem}
+.trade-card p{margin:0;font-size:.94rem;line-height:1.5}
+/* Long tabs render only the blocks near the screen; each keeps its own shadow
+   and remembers its size once seen, so the first open of a tab stays light. */
+.feature-card,.case-study,.archive,.evidence-grid figure,body .trade-gallery figure,.certificate-list li,.method-grid article,.unit-grid>div{content-visibility:auto;contain-intrinsic-size:auto 360px}
+/* <main> keeps a layer of its own, so the tab fade (which runs on it) never
+   makes the browser paint a panel twice. Opacity only: no new containing block. */
+main{will-change:opacity}
+/* On a phone the charts start below the fold, so they wait for the panel's fade
+   to finish before they are painted: the first frame of a tab stays light. */
+@media(max-width:720px){main.tab-in .evidence-grid img{visibility:hidden}}
+/* With tabs, any address (/#trade, /#certificates and so on) opens its tab at
+   the top: the browser's jump to the anchor clamps to the top of the page
+   before the first paint, whatever the tab's length. */
+html[data-tab] main>section{scroll-margin-top:999em}

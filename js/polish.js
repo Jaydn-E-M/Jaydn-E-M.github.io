@@ -63,6 +63,7 @@
     addEventListener('resize', place);
     document.fonts?.ready.then(place);
     place();
+    bar.classList.add('has-ink');
     requestAnimationFrame(() => ink.classList.add('is-ready'));
 
   }
@@ -80,6 +81,16 @@
     heading.tabIndex = -1;
     heading.focus();
   });
+
+  // Charts in the other tabs are fetched and decoded while the page is idle, so
+  // the first open of a tab does not wait for them (they are small SVG files;
+  // the trade photos are left to load when they are needed).
+  const warm = () => document.querySelectorAll('main img[loading="lazy"][src$=".svg"]').forEach(img => {
+    const copy = new Image();
+    copy.src = img.currentSrc || img.src;
+    copy.decode?.().catch(() => {});
+  });
+  addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 0)));
 
   // Printing shows every tab, so fetch photos that lazy loading has held back.
   addEventListener('beforeprint', () => {
@@ -111,13 +122,15 @@
     const chrome = [caption, count, ...viewer.querySelectorAll('button')];
     let at = 0;
     let closing = false;
+    let remPx = 0, radii = null;
+    big.decoding = 'async';
 
     // The large photo is sized from the shape of the one on the page, so it is
     // the right size at once and does not jump when the sharper copy arrives.
     const fit = () => {
       const img = images[at];
       const ratio = (img.naturalWidth && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 4 / 5;
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const rem = remPx || (remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
       let w = Math.min(innerWidth * 0.92, rem * 70), h = w / ratio;
       if (h > innerHeight * 0.8) { h = innerHeight * 0.8; w = h * ratio; }
       big.style.width = `${Math.round(w)}px`;
@@ -127,13 +140,16 @@
       at = (index + figures.length) % figures.length;
       const want = at, sharp = new Image();
       big.src = images[at].currentSrc || images[at].src;
-      sharp.onload = () => { if (want === at) big.src = sharp.src; };
+      // The sharp copy is decoded off the main thread, then swapped in.
       sharp.src = sized(images[at].src, 1600);
+      (sharp.decode ? sharp.decode() : Promise.resolve()).then(() => { if (want === at) big.src = sharp.src; }).catch(() => {});
       big.alt = images[at].alt;
       caption.textContent = images[at].alt;
       count.textContent = `${at + 1} / ${figures.length}`;
       fit();
-      [at - 1, at + 1].forEach(n => { new Image().src = sized(images[(n + figures.length) % figures.length].src, 1600); });
+      // Neighbours are fetched once the page is idle, not during the opening.
+      const next = () => [at - 1, at + 1].forEach(n => { new Image().src = sized(images[(n + figures.length) % figures.length].src, 1600); });
+      'requestIdleCallback' in window ? requestIdleCallback(next, { timeout: 2000 }) : setTimeout(next, 0);
     };
 
     /* Opening and closing move like a tab change: the backdrop and controls fade
@@ -150,10 +166,11 @@
       const dx = from.left + from.width / 2 - (to.left + to.width / 2);
       const dy = from.top + from.height / 2 - (to.top + to.height / 2);
       const ix = Math.max(0, (to.width - from.width / s) / 2), iy = Math.max(0, (to.height - from.height / s) / 2);
-      const round = parseFloat(getComputedStyle(images[at].closest('figure')).borderRadius) || 0;
+      radii = radii || [parseFloat(getComputedStyle(images[at].closest('figure')).borderRadius) || 0, parseFloat(getComputedStyle(big).borderRadius) || 0];
+      const round = radii[0];
       return [
         { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${iy}px ${ix}px round ${round / s}px)` },
-        { transform: 'none', clipPath: `inset(0px 0px round ${parseFloat(getComputedStyle(big).borderRadius) || 0}px)` }
+        { transform: 'none', clipPath: `inset(0px 0px round ${radii[1]}px)` }
       ];
     };
     const fade = (nodes, to, duration, easing) => nodes.map(node =>

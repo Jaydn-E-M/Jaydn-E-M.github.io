@@ -252,7 +252,13 @@
     Object.keys(pts).forEach(function (k) { list.push(pts[k]); });
     return { tri: tri, ed: ed, pts: list };
   }
-  var BUILT = P.map(function (p) { var c = compile(p.faces); p.pts = c.pts; p.c = centroid(c.pts); return c; });
+  var BUILT = P.map(function (p) {
+    var c = compile(p.faces), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    p.pts = c.pts; p.c = centroid(c.pts);
+    c.pts.forEach(function (q) { for (var k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], q[k]); hi[k] = Math.max(hi[k], q[k]); } });
+    p.small = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) < 16;
+    return c;
+  });
 
   /* Where each piece sits in the taken-apart view, as a point in the drawing
      (440 by 360) with the arm lying down. The offset along and across the arm
@@ -331,6 +337,8 @@
       edge: mix(ink, side, darkTheme ? 0.3 : 0.08),
       accent: acc, leader: muted
     };
+    COL.packed = [].concat.apply([], COL.stops.map(function (st) { return [].concat(st[0], st[1], st[2]); }));
+    dirty = true;
   }
 
   /* ---- the static drawing around the arm: centre lines and the quarter arc ---- */
@@ -478,7 +486,7 @@
 
     var f = R.face; gl.useProgram(f.p); bind(R.tri, [3, 3, 1], 7);
     gl.uniformMatrix4fv(f.u.uP, false, PROJ); gl.uniform3fv(f.u.uL, LIGHT);
-    gl.uniform3fv(f.u.uS, [].concat.apply([], COL.stops.map(function (st) { return [].concat(st[0], st[1], st[2]); })));
+    gl.uniform3fv(f.u.uS, COL.packed);
     gl.uniform3fv(f.u.uAcc, COL.accent);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     R.tri.ranges.forEach(function (r, i) {
@@ -492,6 +500,7 @@
     var e = R.edge; gl.useProgram(e.p); bind(R.ed, [3, 3, 3, 3, 3], 15);
     gl.uniformMatrix4fv(e.u.uP, false, PROJ); gl.uniform2fv(e.u.uVP, vp); gl.uniform1f(e.u.uW, 0.55 * dpr);
     R.ed.ranges.forEach(function (r, i) {
+      if (!LEVEL.outlines && i < P.length && P[i].small) return;
       gl.uniformMatrix4fv(e.u.uMV, false, mvs[i]); gl.uniformMatrix3fv(e.u.uNM, false, nm(mvs[i]));
       gl.uniform4fv(e.u.uC, mix(COL.edge, COL.accent, glow[parts[i]] || 0).concat(1));
       gl.drawArrays(gl.TRIANGLES, r[0], r[1]);
@@ -539,26 +548,57 @@
 
   /* ---- size, timing and the frame loop ---- */
   var mode = 'none';
+  /* Frame budget. The arm draws only when its picture changes, so the holds in
+     the loop cost nothing; at most 30 frames a second on a touch screen (60 with
+     a mouse); and if its frames run long on this device it steps down, in order:
+     pixel ratio, then the small outlines, then the frame rate. It never steps
+     back up during a visit, so it cannot see-saw. */
+  var touch = matchMedia('(pointer: coarse)').matches;
+  var LEVELS = [
+    { dpr: 2, outlines: true, fps: touch ? 30 : 60 },
+    { dpr: 1.5, outlines: true, fps: 30 },
+    { dpr: 1, outlines: true, fps: 30 },
+    { dpr: 1, outlines: false, fps: 24 },
+    { dpr: 1, outlines: false, fps: 20 }
+  ];
+  var level = 0, LEVEL = LEVELS[0], cost = 0, slow = 0, drawn = 0, skipped = 0, lastKey = '', dirty = true, lastDraw = 0;
+  var BUDGET = 6; // ms of script per drawn frame
+  function measure(ms, gap) {
+    cost = cost ? cost * 0.85 + ms * 0.15 : ms;
+    // Late frames (the page could not keep up) count as slow as well.
+    if (cost > BUDGET || gap > 2.2 * (1000 / LEVEL.fps)) slow++; else slow = Math.max(0, slow - 1);
+    if (slow > 12 && level < LEVELS.length - 1) {
+      level++; LEVEL = LEVELS[level]; slow = 0; cost = 0;
+      resize(); dirty = true;
+    }
+  }
   function resize() {
     var r = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, LEVEL.dpr);
+    dirty = true;
     var w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
   var clock = 0, last = 0, held = null, raf = 0, visible = true, frame = 0;
-  function render() {
+  function render(now) {
     stepGlow();
     var s = pose(held != null ? held : (reduced.matches ? 0 : clock));
     if (reduced.matches && held == null) { s.apart = 0; s.leaders = 0; }
+    var key = [s.twist, s.turn, s.apart, s.leaders].map(function (v) { return v.toFixed(3); }).join() + '|' + JSON.stringify(glow);
+    if (key === lastKey && !dirty && held == null) { skipped++; return s; }
+    if (now && held == null && !dirty && now - lastDraw < 1000 / LEVEL.fps - 2) { skipped++; return s; }
+    var t0 = performance.now(), gap = lastDraw && now ? now - lastDraw : 0;
+    lastKey = key; dirty = false; lastDraw = now || t0; drawn++;
     if (mode === 'gl') drawGL(s); else if (mode === '2d') draw2D(s);
     if (frame++ % 3 === 0 || held != null || reduced.matches) updateHits(s);
+    if (now && held == null) measure(performance.now() - t0, gap);
     return s;
   }
   function tick(now) {
     raf = 0;
     if (last) clock += Math.min(0.1, (now - last) / 1000);
     last = now;
-    render();
+    render(now);
     if (running() || fading()) raf = requestAnimationFrame(tick);
     if (!running()) last = 0;
     if (!fading()) glowAt = 0;
@@ -584,16 +624,18 @@
   document.addEventListener('visibilitychange', kick);
   reduced.addEventListener && reduced.addEventListener('change', kick);
   var recolour = function () { readColours(); kick(); };
-  new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolour);
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); mode = 'none'; });
-  canvas.addEventListener('webglcontextrestored', function () { if (initGL()) { mode = 'gl'; kick(); } });
+  canvas.addEventListener('webglcontextrestored', function () { if (initGL()) { mode = 'gl'; dirty = true; kick(); } });
 
   /* Hook for the local check suite: hold the loop at a time, or let it run. */
   window.__arm = {
     seek: function (sec) { held = sec; return render(); },
     run: function () { held = null; kick(); },
     mode: function () { return mode; },
+    stats: function () { return { drawn: drawn, skipped: skipped, level: level, dpr: dpr, fps: LEVEL.fps, outlines: LEVEL.outlines, cost: +cost.toFixed(2) }; },
+    level: function (n) { level = Math.max(0, Math.min(LEVELS.length - 1, n)); LEVEL = LEVELS[level]; resize(); kick(); return level; },
     info: function () {
       var s = pose(held != null ? held : clock), arm = mul(VIEW, armMatrix(s));
       if (reduced.matches && held == null) { s.apart = 0; s.leaders = 0; }

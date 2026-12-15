@@ -24,12 +24,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
   <link rel="manifest" href="site.webmanifest">
   <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>(function(r){var m={plant:"plant",work:"work",study:"study",certificates:"study",about:"about",method:"about",hardware:"hardware",now:"about",contact:"contact",trade:"trade"},h=location.hash.slice(1),t=m[h];if(!h){try{var l=localStorage.getItem("tab");if(l&&m[l]===l){t=l;history.replaceState(null,"","#"+l)}}catch(e){}}r.dataset.tab=t||"home"})(document.documentElement)</script>
   <script>(function(r){try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")r.classList.add("is-return")}catch(e){}addEventListener("pagereveal",function(e){if(e.viewTransition)r.classList.add("is-return")})})(document.documentElement)</script>
-  <link rel="stylesheet" href="css/site.css?v=42">
+  <link rel="stylesheet" href="css/site.css?v=43">
   <script src="js/theme.js?v=34" defer></script>
-  <script src="js/site.js?v=41" defer></script>
-  <script src="js/arm.js?v=3" defer></script>
-  <script src="js/polish.js?v=38" defer></script>
+  <script src="js/site.js?v=42" defer></script>
+  <script src="js/arm.js?v=4" defer></script>
+  <script src="js/polish.js?v=39" defer></script>
   <link rel="preconnect" href="https://lh3.googleusercontent.com">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Jaydn Elliott-McCarthy","url":"https://jaydn-e-m.github.io/","email":"mailto:jaydnelliottmccarthy@gmail.com","homeLocation":{"@type":"Place","name":"Southampton"},"sameAs":["https://github.com/Jaydn-E-M"]}</script>
 </head>
@@ -43,6 +44,9 @@
       <button class="theme-toggle" id="theme-toggle" type="button" hidden>Dark theme</button>
     </div>
   </header>
+  <div class="tabbar"><div class="tablist" role="tablist" aria-label="Sections" aria-describedby="tab-hint"><button type="button" role="tab" data-tab="home" aria-selected="true" tabindex="0">Home</button><button type="button" role="tab" data-tab="trade" aria-selected="false" tabindex="-1">Trade work</button><button type="button" role="tab" data-tab="work" aria-selected="false" tabindex="-1">Projects</button><button type="button" role="tab" data-tab="study" aria-selected="false" tabindex="-1">Education</button><button type="button" role="tab" data-tab="plant" aria-selected="false" tabindex="-1">Engineering</button><button type="button" role="tab" data-tab="hardware" aria-selected="false" tabindex="-1">Hardware</button><button type="button" role="tab" data-tab="about" aria-selected="false" tabindex="-1">About</button><button type="button" role="tab" data-tab="contact" aria-selected="false" tabindex="-1">Contact</button></div><a class="tab-skills" href="skills.html">Skills</a></div>
+  <script>(function(t){var b=document.querySelectorAll(".tabbar [role=tab]");for(var i=0;i<b.length;i++){var on=b[i].getAttribute("data-tab")===t;b[i].setAttribute("aria-selected",on?"true":"false");b[i].tabIndex=on?0:-1}})(document.documentElement.dataset.tab)</script>
+  <p class="tab-hint" id="tab-hint">Use the left and right arrow keys to move between tabs.</p>
 
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
@@ -78,6 +82,8 @@
         <ul class="proof-strip" aria-label="Three figures, each with its source"><li><button class="proof" type="button" aria-expanded="false"><b>53,658 MWh</b><span>net export a year · carbon.py</span><i hidden>Plant model base case. Limit: the 100,000 tonne feed is assumed, and the 82 % boiler step has no source.</i></button></li><li><button class="proof" type="button" aria-expanded="false"><b>38 lessons</b><span>in the Python path</span><i hidden>Each lesson has its own task and check. Limit: the checker still rejects some correct answers, so it cannot grade alone.</i></button></li><li><button class="proof" type="button" aria-expanded="false"><b>7.92 %</b><span>best proxy against 44.4 % needed · recorder log</span><i hidden>Best one-day paper run. Limit: the queue proxy is a stand-in, not a measured fill rate.</i></button></li></ul>
       </div>
     </section>
+
+    <section id="trade" class="section wrap trade-section" aria-labelledby="trade-title"><div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing, tiling and garden decking, finished to a standard I would accept in my own home.</p></div><p class="trade-own">Every photo here is my own work from a paid job. The bathroom jobs included removing the old suite, running the pipework, tiling and fitting the new suite.</p><div class="trade-grid" id="trade-grid"><article class="trade-card"><h3>Bathroom fitting</h3><p>I removed the old suite, set up the pipework, then fitted the new bath, basin, toilet and shower.</p></article><article class="trade-card"><h3>Plumbing</h3><p>I connected and secured the fixtures, then checked for leaks and correct flow before anything was closed in.</p></article><article class="trade-card"><h3>Tiling</h3><p>I set out walls and floors from a datum, cut them accurately to reduce waste, and finished with clean joints.</p></article></div></section>
 
         <section id="plant" class="section plant-section" aria-labelledby="plant-title"><div class="wrap">
       <div class="section-heading plant-intro"><div><p class="eyebrow">01 / Engineering in motion</p><h2 id="plant-title">A plant on paper. A system in motion.</h2></div><p>I modelled a 100,000 tonne-a-year waste-to-energy plant to see where the mass and energy go. This drawing guides the model; it is not a built plant.</p></div>
