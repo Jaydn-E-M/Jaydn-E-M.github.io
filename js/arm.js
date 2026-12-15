@@ -561,7 +561,7 @@
     { dpr: 1, outlines: false, fps: 24 },
     { dpr: 1, outlines: false, fps: 20 }
   ];
-  var level = 0, LEVEL = LEVELS[0], cost = 0, slow = 0, drawn = 0, skipped = 0, lastKey = '', dirty = true, lastDraw = 0;
+  var level = 0, LEVEL = LEVELS[0], cost = 0, slow = 0, drawn = 0, skipped = 0, same = 0, lastKey = '', dirty = true, lastDraw = 0;
   var BUDGET = 6; // ms of script per drawn frame
   function measure(ms, gap) {
     cost = cost ? cost * 0.85 + ms * 0.15 : ms;
@@ -585,7 +585,8 @@
     var s = pose(held != null ? held : (reduced.matches ? 0 : clock));
     if (reduced.matches && held == null) { s.apart = 0; s.leaders = 0; }
     var key = [s.twist, s.turn, s.apart, s.leaders].map(function (v) { return v.toFixed(3); }).join() + '|' + JSON.stringify(glow);
-    if (key === lastKey && !dirty && held == null) { skipped++; return s; }
+    if (key === lastKey && !dirty && held == null) { skipped++; same++; return s; }
+    same = 0;
     if (now && held == null && !dirty && now - lastDraw < 1000 / LEVEL.fps - 2) { skipped++; return s; }
     var t0 = performance.now(), gap = lastDraw && now ? now - lastDraw : 0;
     lastKey = key; dirty = false; lastDraw = now || t0; drawn++;
@@ -603,10 +604,12 @@
     if (!running()) last = 0;
     if (!fading()) glowAt = 0;
   }
-  function running() { return visible && !document.hidden && !reduced.matches && held == null && mode !== 'none'; }
+  // The arm also holds still while its tab is fading out.
+  function running() { return visible && !document.hidden && !reduced.matches && held == null && mode !== 'none' && !stage.closest('.tab-out, .tab-parked'); }
   function kick() {
     if (mode === 'none') return;
-    if (running() || fading()) { if (!raf) raf = requestAnimationFrame(tick); } else render();
+    if (running() || fading()) { if (!raf) raf = requestAnimationFrame(tick); }
+    else if (!stage.closest('.tab-out, .tab-parked') && stage.offsetParent !== null) render();
   }
 
   function start() {
@@ -622,6 +625,10 @@
   new ResizeObserver(function () { resize(); kick(); }).observe(canvas);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; kick(); }).observe(stage);
   document.addEventListener('visibilitychange', kick);
+  // A tab change (Home parked, shown, or fading) is not something the
+  // visibility observer can see, so it says so itself.
+  document.addEventListener('tabchange', kick);
+  new MutationObserver(kick).observe(document.querySelector('main') || document.body, { attributes: true, attributeFilter: ['class'] });
   reduced.addEventListener && reduced.addEventListener('change', kick);
   var recolour = function () { readColours(); kick(); };
   new MutationObserver(recolour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -634,6 +641,8 @@
     seek: function (sec) { held = sec; return render(); },
     run: function () { held = null; kick(); },
     mode: function () { return mode; },
+    // True while nothing moves: the arm is off screen, paused, or in a hold.
+    still: function () { return !running() || same > 6; },
     stats: function () { return { drawn: drawn, skipped: skipped, level: level, dpr: dpr, fps: LEVEL.fps, outlines: LEVEL.outlines, cost: +cost.toFixed(2) }; },
     level: function (n) { level = Math.max(0, Math.min(LEVELS.length - 1, n)); LEVEL = LEVELS[level]; resize(); kick(); return level; },
     info: function () {

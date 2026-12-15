@@ -39,16 +39,30 @@
       strip.classList.toggle('more-left', more && strip.scrollLeft > 1);
       strip.classList.toggle('more-right', more && strip.scrollLeft < strip.scrollWidth - strip.clientWidth - 1);
     };
-    strip.addEventListener('scroll', edges, { passive: true });
+    // The strip's scroll position is tracked here, so placing the line never has
+    // to ask the page for it.
+    let stripX = 0;
+    strip.addEventListener('scroll', () => { stripX = strip.scrollLeft; edges(); }, { passive: true });
 
+    // Where each tab sits is measured once (and again after a resize or once the
+    // fonts are in), so choosing a tab never makes the page lay out to read it.
+    let spots = null;
+    const measure = () => {
+      spots = new Map([...strip.querySelectorAll('[role="tab"]')].map(b => [b, [b.offsetLeft, b.offsetWidth]]));
+      spots.width = strip.clientWidth;
+    };
     const place = () => {
       const on = bar.querySelector('[aria-selected="true"]');
       if (!on) return;
+      if (!spots) { measure(); edges(); }
+      const [left, width] = spots.get(on) || [on.offsetLeft, on.offsetWidth];
       // Moved and sized by transform only (the line is 100 px wide in CSS), so
       // the slide never asks the page for a new layout.
-      ink.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`;
-      strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
-      edges();
+      ink.style.transform = `translateX(${left}px) scaleX(${width / 100})`;
+      // Centre the chosen tab in the strip on the next frame, and only if it is
+      // not fully in view already, so the tap itself stays light.
+      const goal = Math.max(0, left - (spots.width - width) / 2);
+      if (left < stripX || left + width > stripX + spots.width) requestAnimationFrame(() => strip.scrollTo({ left: goal, behavior: behaviour() }));
       const label = on.textContent.trim();
       document.documentElement.classList.toggle('on-contact', label === 'Contact');
       // Each tab already has its own address (/#trade and so on); give it its own title too.
@@ -60,8 +74,8 @@
       try { localStorage.setItem('tab', location.hash.slice(1) || 'home'); } catch { /* storage blocked */ }
     };
     new MutationObserver(place).observe(bar, { subtree: true, attributeFilter: ['aria-selected'] });
-    addEventListener('resize', place);
-    document.fonts?.ready.then(place);
+    addEventListener('resize', () => { spots = null; place(); });
+    document.fonts?.ready.then(() => { spots = null; place(); });
     place();
     bar.classList.add('has-ink');
     requestAnimationFrame(() => ink.classList.add('is-ready'));
@@ -81,16 +95,6 @@
     heading.tabIndex = -1;
     heading.focus();
   });
-
-  // Charts in the other tabs are fetched and decoded while the page is idle, so
-  // the first open of a tab does not wait for them (they are small SVG files;
-  // the trade photos are left to load when they are needed).
-  const warm = () => document.querySelectorAll('main img[loading="lazy"][src$=".svg"]').forEach(img => {
-    const copy = new Image();
-    copy.src = img.currentSrc || img.src;
-    copy.decode?.().catch(() => {});
-  });
-  addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 0)));
 
   // Printing shows every tab, so fetch photos that lazy loading has held back.
   addEventListener('beforeprint', () => {

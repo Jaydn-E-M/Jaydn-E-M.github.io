@@ -133,7 +133,9 @@ window.motion = (function () {
   const progressLabel = document.querySelector('#stage-progress');
   const counters = [...document.querySelectorAll('[data-count]')];
   let webgl = null;
-  let plantVisible = false;
+  let plantSeen = false;
+  // A parked tab (see the tab code) is still in the page but not on screen.
+  const plantShown = () => plantSeen && !plantSection.classList.contains('tab-parked');
   let activeStep = 0;
   let counterStart = 0;
   let countersDone = false;
@@ -161,7 +163,7 @@ window.motion = (function () {
 
   // Each section's content fades up as it appears. A section that the tab bar
   // has hidden is not on screen, so its content waits for its own tab.
-  const revealTargets = [...document.querySelectorAll('.section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow), .case-study, .feature-card, .trade-card, .method-grid article, .certificate-list li, .hardware-links a, .offers')];
+  const revealTargets = [...document.querySelectorAll('.section-heading h1, .section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow), .case-study, .feature-card, .trade-card, .method-grid article, .certificate-list li, .hardware-links a, .offers')];
   revealTargets.forEach((node, index) => {
     node.dataset.reveal = '';
     node.style.setProperty('--i', index % 3);
@@ -183,7 +185,7 @@ window.motion = (function () {
 
   const visibility = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.target === plantSection) plantVisible = entry.isIntersecting;
+      if (entry.target === plantSection) plantSeen = entry.isIntersecting;
       if (entry.target.classList.contains('model-stats') && entry.isIntersecting && !counterStart) {
         counterStart = performance.now();
       }
@@ -301,7 +303,7 @@ window.motion = (function () {
     return points[i].map((n,j) => n + (points[i+1][j]-n)*f);
   }
   function drawPlant(time) {
-    if (!webgl || !plantVisible) return;
+    if (!webgl || !plantShown()) return;
     const { gl, buffer, pointSize } = webgl;
     const rect = plantStage.getBoundingClientRect();
     const ratio = Math.min(devicePixelRatio || 1, 1.5);
@@ -370,7 +372,7 @@ window.motion = (function () {
   }
 
   function updateStep() {
-    if (!plantVisible) return;
+    if (!plantShown()) return;
     const centre = innerHeight * .55;
     let best = 0, distance = Infinity;
     steps.forEach((step,index) => {
@@ -408,12 +410,13 @@ window.motion = (function () {
       movingPointer = false;
     }
     // Ask for another frame only while something on screen still moves.
-    if ((webgl && plantVisible) || (counterStart && !countersDone)) raf = requestAnimationFrame(tick);
+    if ((webgl && plantShown()) || (counterStart && !countersDone)) raf = requestAnimationFrame(tick);
   }
   function start() { if (!raf && !document.hidden && !reduced.matches) raf = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => {
     start();
   });
+  document.addEventListener('tabchange', start);
   reduced.addEventListener('change', () => { if (reduced.matches) { cancelAnimationFrame(raf); raf = 0; plantStage.classList.remove('has-webgl'); hotspotLayer.hidden = true; } else { if (webgl) { plantStage.classList.add('has-webgl'); hotspotLayer.hidden = false; } start(); } });
   start();
 })();
@@ -516,7 +519,7 @@ window.motion = (function () {
     trade.id = 'trade';
     trade.className = 'section wrap trade-section';
     trade.setAttribute('aria-labelledby', 'trade-title');
-    trade.innerHTML = '<div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing, tiling and garden decking, finished to a standard I would accept in my own home.</p></div>' +
+    trade.innerHTML = '<h1 class="sr-only">Trade work</h1><div class="section-heading"><div><p class="eyebrow">Trade work</p><h2 id="trade-title">Bathrooms, plumbing and tiling.</h2></div><p>Paid work I have done: bathroom refits, plumbing, tiling and garden decking, finished to a standard I would accept in my own home.</p></div>' +
       '<p class="trade-own">Every photo here is my own work from a paid job. The bathroom jobs included removing the old suite, running the pipework, tiling and fitting the new suite.</p>' +
       '<div class="trade-grid" id="trade-grid">' +
       '<article class="trade-card"><h3>Bathroom fitting</h3><p>I removed the old suite, set up the pipework, then fitted the new bath, basin, toilet and shower.</p></article>' +
@@ -534,7 +537,7 @@ window.motion = (function () {
     bar = document.createElement('div');
     bar.className = 'tabbar';
     bar.innerHTML = '<div class="tablist" role="tablist" aria-label="Sections" aria-describedby="tab-hint">' +
-      TABS.map(function (t) { return '<button type="button" role="tab" data-tab="' + t.id + '" aria-selected="false" tabindex="-1">' + t.label + '</button>'; }).join('') +
+      TABS.map(function (t) { return '<button type="button" role="tab" data-label="' + t.label + '" data-tab="' + t.id + '" aria-selected="false" tabindex="-1">' + t.label + '</button>'; }).join('') +
       '</div><a class="tab-skills" href="skills.html">Skills</a>';
     header.after(bar);
   }
@@ -590,18 +593,26 @@ window.motion = (function () {
   // The page's data-tab (set before the first paint) follows, so the CSS that
   // chose the first tab agrees with every later one.
   var stage = document.querySelector('main');
+  // A section that has been laid out once is parked when its tab is closed: it
+  // stays in the page, out of the flow, invisible and skipped by the browser
+  // (content-visibility:hidden), which keeps its layout for the next open.
   function settle(nodes, id) {
     if (id) document.documentElement.dataset.tab = id;
     stage.classList.remove('tab-out', 'tab-in');
     all.forEach(function (node) {
       var on = nodes.indexOf(node) !== -1;
       node.classList.remove('tab-out', 'tab-in');
-      node.style.display = on ? '' : 'none';
+      if (on) node.laid = true;
+      node.classList.toggle('tab-parked', !on && !!node.laid);
+      node.style.display = on ? '' : (node.laid ? 'block' : 'none');
     });
     live = nodes;
+    document.dispatchEvent(new CustomEvent('tabchange'));
   }
 
-  function top() { scrollTo({ top: 0, behavior: 'instant' }); }
+  // Only scroll when the page is not already at the top: a scroll makes the
+  // browser lay the page out there and then.
+  function top() { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); }
 
   function show(id, push, moved) {
     var tab = TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
@@ -623,7 +634,21 @@ window.motion = (function () {
     // After the first change the Home arrival never plays again.
     if (!first) document.documentElement.classList.add('is-return');
 
-    var onScreen = live.filter(function (node) { return node.style.display !== 'none'; });
+    // Picking a tab starts fetching and decoding its first images at once, off
+    // the main thread, while the old tab is still leaving.
+    setTimeout(function () { next.forEach(function (node) {
+      [].slice.call(node.querySelectorAll('img[data-warm]')).forEach(function (img) {
+        if (img.complete && img.naturalWidth) return;
+        var copy = new Image();
+        copy.decoding = 'async';
+        if (img.sizes) copy.sizes = img.sizes;
+        if (img.srcset) copy.srcset = img.srcset;
+        copy.src = img.src;
+        if (copy.decode) copy.decode().catch(function () {});
+      });
+    }); });
+
+    var onScreen = live.filter(function (node) { return node.style.display !== 'none' && !node.classList.contains('tab-parked'); });
     var same = onScreen.length === next.length && next.every(function (node) { return onScreen.indexOf(node) !== -1; });
     var leave = motion.ms('quick'), arrive = motion.ms('normal');
 
@@ -637,12 +662,22 @@ window.motion = (function () {
     // nothing is left half faded or stuck hidden.
     // The fade runs on <main>, which keeps one layer of its own for good, so the
     // new panel is painted once rather than again when its fade ends.
-    stage.classList.remove('tab-in');
-    stage.classList.add('tab-out');
+    // The tap only marks the new tab; the fade starts on the next frame, so the
+    // two never land in one long frame.
+    requestAnimationFrame(function () {
+      if (me !== run) return;
+      stage.classList.remove('tab-in');
+      stage.classList.add('tab-out');
+    });
     timer = setTimeout(function () {
       if (me !== run) return;
       settle(next, tab.id);
       top();
+      // What the new tab shows on arrival is already in place: it arrives with
+      // the panel's own fade, not with a second fade of its own.
+      next.forEach(function (node) {
+        [].slice.call(node.querySelectorAll('[data-reveal]:not(.in-view)')).slice(0, 12).forEach(function (el) { el.classList.add('in-view', 'no-reveal'); });
+      });
       stage.classList.remove('tab-out');
       stage.classList.add('tab-in');
       timer = setTimeout(function () {
@@ -666,6 +701,48 @@ window.motion = (function () {
     run++;
     settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]), target);
   });
+  /* Pre-render: once the page is idle, the long tabs are shown hidden and out of
+     the flow for two frames and then put back. Their text is laid out and shaped
+     then, so the first real open has far less to do. It waits for a moment when
+     the Home arm is still (or not on screen), so nothing visibly stutters. */
+  var PRIME = ['work', 'study', 'about', 'trade'];
+  function prime() {
+    var id = PRIME.shift();
+    if (!id) return;
+    var tab = TABS.filter(function (t) { return t.id === id; })[0];
+    var nodes = nodesFor(tab).filter(function (n) { return live.indexOf(n) === -1; });
+    var arm = window.__arm;
+    if (!nodes.length || calm.matches) return later();
+    if (arm && arm.still && !arm.still()) { PRIME.unshift(id); return later(); }
+    // Laid out for two frames as a parked section that is not yet skipped, then
+    // parked for good: its layout is kept for the first real open.
+    // Images keep their size (width and height) but not their source while this
+    // happens, so nothing is fetched before the tab is actually picked.
+    var held = [];
+    nodes.forEach(function (n) {
+      [].slice.call(n.querySelectorAll('img')).forEach(function (img) {
+        held.push([img, img.getAttribute('src'), img.getAttribute('srcset')]);
+        img.removeAttribute('srcset'); img.removeAttribute('src');
+      });
+      n.classList.add('tab-parked', 'tab-priming'); n.style.display = 'block';
+    });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        nodes.forEach(function (n) { n.classList.remove('tab-priming'); });
+        held.forEach(function (h) { if (h[2]) h[0].setAttribute('srcset', h[2]); if (h[1]) h[0].setAttribute('src', h[1]); });
+        nodes.forEach(function (n) {
+          if (live.indexOf(n) === -1) { n.laid = true; } else { n.classList.remove('tab-parked'); n.style.removeProperty('display'); }
+        });
+        later();
+      });
+    });
+  }
+  function later() {
+    if (!PRIME.length) return;
+    if ('requestIdleCallback' in window) requestIdleCallback(prime, { timeout: 4000 }); else setTimeout(prime);
+  }
+  addEventListener('load', later);
+
   try {
     var last = localStorage.getItem('tab');
     if (!location.hash && last && buttons[last] && last !== 'home') history.replaceState(null, '', '#' + last);

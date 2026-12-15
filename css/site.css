@@ -368,7 +368,6 @@ body .tabbar.tabbar button:focus-visible{outline:2px solid var(--accent);outline
    screen together. Page changes use the same two keyframes. */
 .tab-out{animation:tab-out var(--dur-quick) var(--ease-in) forwards;pointer-events:none}
 .tab-in{animation:tab-in var(--dur-normal) var(--ease-out) both}
-.tab-in [data-reveal]{transition:none}
 @keyframes tab-out{to{opacity:0;transform:translateY(-6px)}}
 @keyframes tab-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
@@ -646,14 +645,23 @@ html[data-tab=about] main>section:not(#about):not(#method):not(#now),html[data-t
 .trade-card p{margin:0;font-size:.94rem;line-height:1.5}
 /* Long tabs render only the blocks near the screen; each keeps its own shadow
    and remembers its size once seen, so the first open of a tab stays light. */
-.feature-card,.case-study,.archive,.evidence-grid figure,body .trade-gallery figure,.certificate-list li,.method-grid article,.unit-grid>div{content-visibility:auto;contain-intrinsic-size:auto 360px}
+.feature-card,.case-study,.evidence-grid figure,body .trade-gallery figure,.certificate-list li,.method-grid article,.unit-grid>div{content-visibility:auto;contain-intrinsic-size:auto 360px}
 /* <main> keeps a layer of its own, so the tab fade (which runs on it) never
    makes the browser paint a panel twice. Opacity only: no new containing block. */
 main{will-change:opacity}
-/* On a phone the charts start below the fold, so they wait for the panel's fade
-   to finish before they are painted: the first frame of a tab stays light. */
-@media(max-width:720px){main.tab-in .evidence-grid img{visibility:hidden}}
 /* With tabs, any address (/#trade, /#certificates and so on) opens its tab at
    the top: the browser's jump to the anchor clamps to the top of the page
    before the first paint, whatever the tab's length. */
 html[data-tab] main>section{scroll-margin-top:999em}
+/* A closed tab that has been laid out once is parked: in the page but out of
+   the flow, invisible, out of the tab order and skipped by the browser, which
+   keeps its layout so the next open is quick. Priming lets it lay out once. */
+main{position:relative}
+main>section.tab-parked{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none;content-visibility:hidden}
+main>section.tab-parked.tab-priming{content-visibility:visible}
+@media print{main>section.tab-parked{position:static;visibility:visible;content-visibility:visible}}
+.no-reveal{transition:none!important}
+/* Every tab keeps the width of its bold (chosen) label, so choosing a tab never
+   changes the strip's layout and the sliding line can use widths measured once. */
+body .tabbar.tabbar [role=tab][data-label]{display:inline-grid;align-items:center}
+body .tabbar.tabbar [role=tab][data-label]::after{content:attr(data-label);grid-area:1/1;height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none}
