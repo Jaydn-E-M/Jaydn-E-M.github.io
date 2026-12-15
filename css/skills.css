@@ -23,7 +23,7 @@
 /* Filter, shown only when js/skills.js runs */
 .skills-filter{display:flex;flex-wrap:wrap;gap:var(--s-8);margin:0 0 var(--s-16)}
 .skills-filter[hidden]{display:none}
-.skills-filter button{min-height:44px;padding:var(--s-8) var(--s-16);border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:var(--f-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:border-color var(--fast),background var(--fast),color var(--fast)}
+.skills-filter button{min-height:44px;padding:var(--s-8) var(--s-16);border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:var(--f-12);font-weight:700;letter-spacing:.08em;text-transform:uppercase;transition:border-color var(--dur-quick) var(--ease-out),background var(--dur-quick) var(--ease-out),color var(--dur-quick) var(--ease-out)}
 .skills-filter button:hover{border-color:var(--accent);color:var(--accent)}
 .skills-filter button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--canvas)}
 .skills-count{margin:0 0 var(--s-16);color:var(--muted);font-size:var(--f-12);letter-spacing:.1em;text-transform:uppercase}
@@ -31,12 +31,12 @@
 /* Chips: one per skill. A chip highlights its row and dims the rest. */
 .skills-chips{display:flex;flex-wrap:wrap;gap:var(--s-4);margin:0 0 var(--s-16)}
 .skills-chips[hidden]{display:none}
-.skills-chip{min-height:36px;padding:var(--s-4) var(--s-12);border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:var(--f-12);font-weight:700;transition:border-color var(--fast),color var(--fast),background var(--fast)}
+.skills-chip{min-height:36px;padding:var(--s-4) var(--s-12);border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:var(--f-12);font-weight:700;transition:border-color var(--dur-quick) var(--ease-out),color var(--dur-quick) var(--ease-out),background var(--dur-quick) var(--ease-out)}
 .skills-chip:hover{border-color:var(--accent);color:var(--accent)}
 .skills-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skills-chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-wash);color:var(--ink)}
 .skills-chip[hidden]{display:none}
-.skills-table tbody tr{transition:opacity 160ms ease}
+.skills-table tbody tr{transition:opacity var(--dur-quick) var(--ease-out)}
 .skills-table tbody tr.is-dim{opacity:.32}
 .skills-table tbody tr.is-picked{background:var(--accent-wash)}
 .skills-table tbody tr.is-picked th,.skills-table tbody tr.is-picked td{border-bottom-color:var(--accent)}

@@ -1,3 +1,18 @@
+/* Motion tokens. The durations and curves live in site.css (:root) and nowhere
+   else; scripts read them from there. Reduced motion sets every duration to 0. */
+window.motion = (function () {
+  var css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
+  var time = function (v) { return /ms$/.test(v) ? parseFloat(v) : (parseFloat(v) || 0) * 1000; };
+  return {
+    ms: function (name) { return time(css('--dur-' + name)); },
+    loop: function (name) { return time(css('--loop-' + name)) / 1000; },
+    curve: function (name) {
+      var m = css('--ease-' + name).match(/cubic-bezier\(([^)]+)\)/);
+      return m ? m[1].split(',').map(Number) : [0.42, 0, 0.58, 1];
+    }
+  };
+})();
+
 /* Small, shared animation loop. No network calls, storage or external code.
    The theme toggle lives in theme.js. */
 (() => {
@@ -108,28 +123,6 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (reduced.matches) return; // The inline SVG and all text remain available.
 
-  const hero = document.querySelector('.hero');
-  const drawing = hero?.querySelector('.hero-drawing');
-  if (hero && drawing) {
-    hero.classList.add('opening-animate');
-    drawing.setAttribute('role', 'button');
-    drawing.setAttribute('aria-label', 'Replay the robot arm opening animation');
-    drawing.tabIndex = 0;
-    drawing.querySelector('p').textContent = 'Select the drawing to replay its movement.';
-    let replayTimer;
-    const replay = () => {
-      clearTimeout(replayTimer);
-      hero.classList.remove('opening-animate');
-      replayTimer = setTimeout(() => hero.classList.add('opening-animate'), 1100);
-    };
-    drawing.addEventListener('click', replay);
-    drawing.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        replay();
-      }
-    });
-  }
 
   const plantCanvas = document.querySelector('#plant-canvas');
   const plantStage = document.querySelector('#plant-stage');
@@ -158,6 +151,7 @@
     pointerY = event.clientY;
     movingPointer = true;
     glow.classList.add('is-visible');
+    start();
   }, { passive: true });
   addEventListener('pointerleave', () => glow.classList.remove('is-visible'));
 
@@ -169,7 +163,7 @@
   const revealTargets = [...document.querySelectorAll('.section-heading h2, .section-heading p:not(.eyebrow), .about-copy p, .now-layout p:not(.eyebrow), .contact-layout p:not(.eyebrow), .case-study, .feature-card, .trade-card, .method-grid article, .certificate-list li, .hardware-links a, .offers')];
   revealTargets.forEach((node, index) => {
     node.dataset.reveal = '';
-    node.style.setProperty('--delay', `${(index % 3) * 90}ms`);
+    node.style.setProperty('--i', index % 3);
   });
   const revealObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -188,6 +182,7 @@
         counterStart = performance.now();
       }
     }
+    start();
   }, { rootMargin: '100px 0px' });
   visibility.observe(plantSection);
   visibility.observe(document.querySelector('.model-stats'));
@@ -385,7 +380,7 @@
   }
   function updateCounters(time) {
     if (!counterStart || countersDone) return;
-    const fraction = Math.min(1, (time-counterStart)/1100);
+    const fraction = Math.min(1, (time-counterStart)/(motion.ms('slow')*2 || 1));
     const eased = 1 - Math.pow(1-fraction,3);
     for (const node of counters) {
       const places = Number(node.dataset.decimals || 0);
@@ -403,16 +398,11 @@
     drawPlant(time);
     updateCounters(time);
     if (movingPointer) {
-      glow.style.left = `${pointerX}px`; glow.style.top = `${pointerY}px`;
+      glow.style.transform = `translate(${pointerX}px, ${pointerY}px) translate(-50%, -50%)`;
       movingPointer = false;
     }
-    const hero = document.querySelector('.hero');
-    const drawing = document.querySelector('.hero-drawing');
-    if (hero.getBoundingClientRect().bottom > 0) {
-      const drift = Math.min(28, Math.max(0, scrollY * .06));
-      if (drawing) drawing.style.transform = `translateY(${drift}px)`;
-    }
-    raf = requestAnimationFrame(tick);
+    // Ask for another frame only while something on screen still moves.
+    if ((webgl && plantVisible) || (counterStart && !countersDone)) raf = requestAnimationFrame(tick);
   }
   function start() { if (!raf && !document.hidden && !reduced.matches) raf = requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => {
@@ -573,16 +563,16 @@
 
   var all = [hero, trade].concat(Array.prototype.slice.call(document.querySelectorAll('#plant, #work, #study, #certificates, #about, #method, #hardware, #now, #contact')));
 
-  /* A tab change fades the old section out, then fades the new one in. The two
-     steps run in turn, never together, so only one section is ever on screen.
-     120 ms out + 170 ms in = 290 ms. Reduced motion skips the fade. */
+  /* A tab change: the old section leaves (quick), the page goes back to the top
+     while nothing is on screen, then the new section arrives (normal). The two
+     steps run in turn, never together. Durations come from the motion tokens,
+     so reduced motion (all 0) makes the change instant. */
   var calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var OUT = 120;
-  var IN = 170;
   var live = [];      // the sections in the page flow right now
   var target = null;  // the tab the visitor last chose
-  var run = 0;        // guards a fade that a newer choice has replaced
+  var run = 0;        // guards a change that a newer choice has replaced
   var timer = 0;
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   function nodesFor(tab) {
     return all.filter(function (node) {
@@ -600,7 +590,9 @@
     live = nodes;
   }
 
-  function show(id, push) {
+  function top() { scrollTo({ top: 0, behavior: 'instant' }); }
+
+  function show(id, push, moved) {
     var tab = TABS.filter(function (t) { return t.id === id; })[0] || TABS[0];
     var next = nodesFor(tab);
     TABS.forEach(function (t) { buttons[t.id].setAttribute('aria-selected', t.id === tab.id ? 'true' : 'false'); });
@@ -608,33 +600,37 @@
       // A new history entry per tab, so Back and Forward move between tabs.
       var url = tab.id === 'home' ? location.pathname + location.search : '#' + tab.id;
       if (fromHash() !== tab.id || (tab.id === 'home' && location.hash)) history.pushState(null, '', url);
-      scrollTo({ top: 0, behavior: 'auto' });
     }
-    if (target === tab.id) return;
+    if (target === tab.id) { if (push) scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); return; }
+    var first = target === null;
     target = tab.id;
     var me = ++run;
     clearTimeout(timer);
+    // After the first change the Home arrival never plays again.
+    if (!first) document.documentElement.classList.add('is-return');
 
     var onScreen = live.filter(function (node) { return node.style.display !== 'none'; });
     var same = onScreen.length === next.length && next.every(function (node) { return onScreen.indexOf(node) !== -1; });
+    var leave = motion.ms('quick'), arrive = motion.ms('normal');
 
-    if (calm.matches || !onScreen.length || same) {
+    if (!leave || !onScreen.length || same) {
       settle(next);
-      if (!calm.matches && onScreen.length) next.forEach(function (node) { node.classList.add('tab-in'); });
+      if (push || moved) top();
       return;
     }
 
-    // The old tab fades out first. A newer click clears this timer and starts
-    // again from a known list, so nothing is left half faded or stuck hidden.
+    // A newer choice clears this timer and starts again from a known list, so
+    // nothing is left half faded or stuck hidden.
     onScreen.forEach(function (node) { node.classList.remove('tab-in'); node.classList.add('tab-out'); });
     timer = setTimeout(function () {
       if (me !== run) return;
       settle(next);
+      top();
       next.forEach(function (node) { node.classList.add('tab-in'); });
       timer = setTimeout(function () {
         if (me === run) next.forEach(function (node) { node.classList.remove('tab-in'); });
-      }, IN);
-    }, OUT);
+      }, arrive);
+    }, leave);
   }
 
   function fromHash() {
@@ -644,14 +640,18 @@
     return map[id] || 'home';
   }
 
-  window.addEventListener('hashchange', function () { show(fromHash(), false); });
-  window.addEventListener('popstate', function () { show(fromHash(), false); });
+  window.addEventListener('hashchange', function () { show(fromHash(), false, true); });
+  window.addEventListener('popstate', function () { show(fromHash(), false, true); });
   calm.addEventListener('change', function () {
     if (!calm.matches) return;
     clearTimeout(timer);
     run++;
     settle(nodesFor(TABS.filter(function (t) { return t.id === target; })[0] || TABS[0]));
   });
+  try {
+    var last = localStorage.getItem('tab');
+    if (!location.hash && last && buttons[last] && last !== 'home') history.replaceState(null, '', '#' + last);
+  } catch (e) { /* storage blocked: start on Home */ }
   show(fromHash(), false);
 })();
 

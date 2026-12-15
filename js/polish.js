@@ -23,15 +23,8 @@
     Contact: 'Contact Jaydn Elliott-McCarthy about paid work now, or a placement or an apprenticeship from 2027.'
   };
   if (bar) {
-    // A return visit with no tab in the address opens the tab last viewed.
-    // Kept under "tab" in this browser's localStorage, beside the theme choice.
-    try {
-      const last = localStorage.getItem('tab');
-      if (!location.hash && last && /^[a-z]+$/.test(last) && last !== 'home') {
-        history.replaceState(null, '', `#${last}`);
-        dispatchEvent(new HashChangeEvent('hashchange'));
-      }
-    } catch { /* storage blocked: start on Home */ }
+    // The last tab viewed is kept under "tab" in localStorage, beside the theme
+    // choice; site.js opens it on a return visit before the first paint.
 
     const ink = document.createElement('span');
     ink.className = 'tab-ink';
@@ -41,8 +34,9 @@
     const place = () => {
       const on = bar.querySelector('[aria-selected="true"]');
       if (!on) return;
-      ink.style.width = `${on.offsetWidth}px`;
-      ink.style.transform = `translateX(${on.offsetLeft}px)`;
+      // Moved and sized by transform only (the line is 100 px wide in CSS), so
+      // the slide never asks the page for a new layout.
+      ink.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`;
       bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: behaviour() });
       const label = on.textContent.trim();
       document.documentElement.classList.toggle('on-contact', label === 'Contact');
@@ -60,15 +54,6 @@
     place();
     requestAnimationFrame(() => ink.classList.add('is-ready'));
 
-    // site.js jumps to the top when a tab is chosen; glide there instead.
-    let from = 0;
-    bar.addEventListener('click', () => { from = scrollY; }, true);
-    bar.addEventListener('click', event => {
-      if (!event.target.closest('[role="tab"]') || calm.matches || from <= 0) return;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      scrollTo({ top: Math.min(from, max), behavior: 'instant' });
-      requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'smooth' }));
-    });
   }
 
   // Skip link: move focus to the open tab's heading. Following #main would

@@ -14,7 +14,9 @@
   if (!canvas || !svg) return;
 
   var NS = 'http://www.w3.org/2000/svg';
-  var W = 440, H = 360, PX = 128, PY = 292, ZR = 400, LOOP = 22;
+  var W = 440, H = 360, PX = 128, PY = 292, ZR = 400;
+  // The loop length and the curves are the site's motion tokens (site.css).
+  var M = window.motion, LOOP = (M && M.loop('arm')) || 22;
   var RAD = Math.PI / 180, YAW = 20 * RAD, PITCH = 10 * RAD;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -275,15 +277,26 @@
   var STAND_C = compile(STAND);
 
   /* ---- the loop ---- */
-  function ease(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-  function seg(u, a, b) { return ease((u - a) / (b - a)); }
+  // A cubic-bezier curve as a function, solved the way CSS does it.
+  function bezier(c) {
+    var at = function (t, a, b) { return 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t; };
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 24; i++) { var v = at(t, c[0], c[2]); if (Math.abs(v - x) < 1e-6) break; if (v < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return at(t, c[1], c[3]);
+    };
+  }
+  var MOVE = bezier(M ? M.curve('move') : [0.45, 0, 0.2, 1]), OUT = bezier(M ? M.curve('out') : [0.2, 0.7, 0.2, 1]);
+  function seg(u, a, b, f) { return (f || MOVE)((u - a) / (b - a)); }
   function pose(sec) {
     var u = ((sec % LOOP) + LOOP) % LOOP / LOOP;
     return {
       twist: 180 * seg(u, 0.06, 0.21) + 180 * seg(u, 0.23, 0.36),
       turn: 91.4 * seg(u, 0.23, 0.365) - 1.4 * seg(u, 0.365, 0.38) - 91.2 * seg(u, 0.76, 0.865) + 1.2 * seg(u, 0.865, 0.88),
-      apart: seg(u, 0.44, 0.52) - seg(u, 0.62, 0.735),
-      leaders: 0.6 * (seg(u, 0.46, 0.52) - seg(u, 0.64, 0.70))
+      apart: seg(u, 0.44, 0.52, OUT) - seg(u, 0.62, 0.735),
+      leaders: 0.6 * (seg(u, 0.46, 0.52, OUT) - seg(u, 0.64, 0.70))
     };
   }
   function armMatrix(s) { return chain(RZ(-s.turn * RAD), RY(s.twist * RAD)); }
