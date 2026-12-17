@@ -1,0 +1,23 @@
+name: Remove AI and robotics report
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  remove:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Remove the report card, styles, and PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 105ac8a13b71ad3caca4474f7e305ce37c5b51cd -- index.html css/site.css
+          git rm assets/ai-robotics-work.pdf
+          git rm .github/workflows/report-remove.yml
+          git commit -m "Remove AI and robotics work PDF and portfolio card"
+          git push
