@@ -26,7 +26,7 @@
   <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script>(function(r){var m={plant:"plant",work:"work",study:"study",certificates:"study",about:"about",method:"about",hardware:"hardware",now:"about",contact:"contact",trade:"trade"},h=location.hash.slice(1),t=m[h];if(!h){try{var l=localStorage.getItem("tab");if(l&&m[l]===l){t=l;history.replaceState(null,"","#"+l)}}catch(e){}}r.dataset.tab=t||"home"})(document.documentElement)</script>
   <script>(function(r){try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward")r.classList.add("is-return")}catch(e){}addEventListener("pagereveal",function(e){if(e.viewTransition)r.classList.add("is-return")})})(document.documentElement)</script>
-  <link rel="stylesheet" href="css/site.css?v=45">
+  <link rel="stylesheet" href="css/site.css?v=44">
   <script src="js/theme.js?v=34" defer></script>
   <script src="js/site.js?v=43" defer></script>
   <script src="js/arm.js?v=5" defer></script>
@@ -159,29 +159,6 @@
           </div>
         </article>
       </div>
-      <article class="report-card" id="ai-robotics-report" aria-labelledby="report-title">
-        <div class="report-main">
-          <p class="eyebrow">Report · December 2026</p>
-          <h3 id="report-title">AI and Robotics Work — 31 projects explained</h3>
-          <p>A 41-page A4 PDF on my private improvements to 31 open-source AI and robotics projects. It covers robot arm kinematics, inverse kinematics and control, simulation, reinforcement learning, evolutionary and Bayesian optimisation, state estimation, and URDF tools.</p>
-          <p>Every project has its own page: what it does, how it is built, how it works, the bugs I fixed, the tests I added, and where it fits in robotics or AI. The PDF opens with a one-page summary table and a contents list.</p>
-          <p class="report-note">Each project is based on the original open-source repository by its authors, named and linked in the PDF. The original code is theirs; the fixes, checks and tests are my work on private copies.</p>
-          <p class="report-actions"><a class="button" href="assets/ai-robotics-work.pdf">Open the PDF (A4, 41 pages) <span aria-hidden="true">↗</span></a></p>
-        </div>
-        <aside class="report-parts" aria-label="What is in the report">
-          <h4>In the report</h4>
-          <ol>
-            <li>Robot arm kinematics and calibration</li>
-            <li>Inverse kinematics and whole-body control</li>
-            <li>Robot simulation and control frameworks</li>
-            <li>Reinforcement learning and multi-agent learning</li>
-            <li>Evolutionary and swarm optimisation</li>
-            <li>Bayesian optimisation and state estimation</li>
-            <li>Robot modelling and URDF tools</li>
-          </ol>
-          <p class="report-facts">31 projects · 7 parts · 41 pages</p>
-        </aside>
-      </article>
       <div id="lesson-demo"></div>
       <p class="eyebrow">More selected work</p>
       <div class="featured-grid">
