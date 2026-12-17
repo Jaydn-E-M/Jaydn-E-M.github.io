@@ -665,3 +665,15 @@ main>section.tab-parked.tab-priming{content-visibility:visible}
    changes the strip's layout and the sliding line can use widths measured once. */
 body .tabbar.tabbar [role=tab][data-label]{display:inline-grid;align-items:center}
 body .tabbar.tabbar [role=tab][data-label]::after{content:attr(data-label);grid-area:1/1;height:0;overflow:hidden;visibility:hidden;font-weight:700;pointer-events:none}
+/* AI and robotics report card in the Projects tab */
+.report-card{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--s-32);align-items:start;margin:0 0 var(--s-48);padding:var(--s-32);border:1px solid var(--line);border-top:4px solid var(--accent);background:var(--panel);box-shadow:0 4px 20px rgba(12,30,35,.04)}
+.report-card h3{margin-bottom:var(--s-16);font-size:var(--f-26);max-width:26ch}
+.report-card p{margin:0 0 var(--s-12);max-width:64ch}
+.report-card .report-note{color:var(--muted);font-size:var(--f-14)}
+.report-card .report-actions{margin:var(--s-24) 0 0;max-width:none}
+.report-parts{padding:var(--s-24);border:1px solid var(--line);background:var(--canvas)}
+.report-parts h4{margin:0 0 var(--s-12);font-size:var(--f-14);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.report-parts ol{margin:0;padding-left:1.25rem;display:grid;gap:var(--s-4);font-size:var(--f-14);line-height:1.45}
+.report-card .report-facts{margin:var(--s-16) 0 0;padding-top:var(--s-12);border-top:1px solid var(--line);font-size:var(--f-12);font-weight:700;color:var(--muted);letter-spacing:.04em;max-width:none}
+@media(max-width:1000px){.report-card{grid-template-columns:1fr}}
+@media(max-width:720px){.report-card{padding:var(--s-24)}}
